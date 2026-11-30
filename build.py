@@ -227,6 +227,123 @@ def info_ticker_bar():
         + '</div></div></div></div>'
     )
 
+def detect_article_modified(file, article):
+    import subprocess
+
+    def git(*args):
+        return subprocess.check_output(
+            ['git', *args],
+            cwd=ROOT,
+            stderr=subprocess.DEVNULL,
+            timeout=10
+        ).decode('utf-8')
+
+    def content_signature(data):
+        fields = (
+            'title',
+            'summary',
+            'body',
+            'cover',
+            'image_alt',
+            'image_credit',
+            'sources',
+            'source',
+            'ai_usage'
+        )
+
+        return {
+            field: data.get(field)
+            for field in fields
+        }
+
+    try:
+        if git(
+            'rev-parse',
+            '--is-shallow-repository'
+        ).strip() != 'false':
+            return ''
+
+        published = publication_date_iso(
+            article.get('date', '')
+        )
+
+        if not published:
+            return ''
+
+        timezone = ZoneInfo('Europe/Berlin')
+
+        published_dt = datetime.datetime.fromisoformat(
+            published
+        )
+
+        if published_dt.tzinfo is None:
+            published_dt = published_dt.replace(
+                tzinfo=timezone
+            )
+
+        path = file.relative_to(ROOT).as_posix()
+
+        history = git(
+            'log',
+            '--first-parent',
+            '--format=%H|%cI',
+            'HEAD',
+            '--',
+            path
+        ).strip().splitlines()
+
+        if not history:
+            return ''
+
+        newer_hash, newer_date = history[0].split('|', 1)
+
+        newer = json.loads(
+            git('show', newer_hash + ':' + path)
+        )
+
+        if content_signature(newer) != content_signature(article):
+            return ''
+
+        for entry in history[1:]:
+            older_hash, older_date = entry.split('|', 1)
+
+            older = json.loads(
+                git('show', older_hash + ':' + path)
+            )
+
+            if not older.get('published', False):
+                break
+
+            modified_dt = datetime.datetime.fromisoformat(
+                newer_date
+            ).astimezone(timezone)
+
+            if modified_dt <= published_dt:
+                break
+
+            if modified_dt > datetime.datetime.now(timezone):
+                return ''
+
+            if len(published) == 10:
+                if modified_dt.date() <= published_dt.date():
+                    break
+
+            if content_signature(newer) != content_signature(older):
+                return modified_dt.isoformat(timespec='seconds')
+
+            newer = older
+            newer_date = older_date
+
+    except Exception as error:
+        print(
+            'Artikel-Aenderungsdatum nicht ermittelbar:',
+            file.name,
+            error
+        )
+
+    return ''
+
+
 
 GOOGLE_IMAGE_CACHE = {}
 
@@ -372,6 +489,9 @@ def news_article_jsonld(article):
 
     if published:
         data['datePublished'] = published
+
+    if article.get('_modified'):
+        data['dateModified'] = article['_modified']
 
     images = create_google_article_images(article)
 
@@ -1826,6 +1946,12 @@ def main():
         if not data.get('title'):continue
         data['category']=data.get('category','Stadtleben')
         data['slug']=slug(file.stem)
+
+        data['_modified'] = detect_article_modified(
+            file,
+            data
+        )
+
         if data['slug'] in used:raise ValueError('Duplicate article slug: '+data['slug'])
         used.add(data['slug']);articles.append(data)
     articles.sort(key=lambda a:(str(a.get('date','')),a['slug']),reverse=True)
@@ -1976,7 +2102,7 @@ listing(
 )
 ,active=cat,canonical='/rubrik/'+slug(cat)+'/'))
     for a in articles:
-        article=f'''<main class="wrap layout"><article class="article">{category_badges(a)}<h1>{esc(a['title'])}</h1><div class="meta">Veröffentlicht am {prettydate(a.get('date',''))}</div><p class="article-lead">{esc(a.get('summary',''))}</p>
+        article=f'''<main class="wrap layout"><article class="article">{category_badges(a)}<h1>{esc(a['title'])}</h1><div class="meta">Veröffentlicht am {prettydate(a.get('date',''))}{(' · Aktualisiert am ' + prettydate(a['_modified'])) if a.get('_modified') else ''}</div><p class="article-lead">{esc(a.get('summary',''))}</p>
 {cover(a, show_credit=True)}
 <div class="article-content">{md(a.get('body',''))}</div>{source_notice(a)}{ai_notice(a)}{share_buttons(a)}{related_articles(a, articles)}<p><a class="button" href="/">← Zurück zur Startseite</a></p></article>{sidebar()}</main>'''
         
@@ -2683,7 +2809,38 @@ listing(
         + [f'/unternehmen/{c["slug"]}/' for c in companies]
     )
 
-    write(pathlib.Path('sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://wipp-aktuell.de{esc(p)}</loc></url>' for p in links)+'</urlset>')
-    write(pathlib.Path('news-sitemap.xml'), create_news_sitemap(articles))
+    article_lastmod = {
+        f'/artikel/{a["slug"]}/': a['_modified']
+        for a in articles
+        if a.get('_modified')
+    }
+
+    sitemap_entries = []
+
+    for p in links:
+        lastmod = article_lastmod.get(p, '')
+
+        sitemap_entries.append(
+            '<url>'
+            '<loc>https://wipp-aktuell.de' + esc(p) + '</loc>'
+            + (
+                '<lastmod>' + esc(lastmod) + '</lastmod>'
+                if lastmod else ''
+            )
+            + '</url>'
+        )
+
+    write(
+        pathlib.Path('sitemap.xml'),
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        + ''.join(sitemap_entries)
+        + '</urlset>'
+    )
+
+    print(
+        'Artikel mit ermitteltem Aenderungsdatum:',
+        len(article_lastmod)
+    )    write(pathlib.Path('news-sitemap.xml'), create_news_sitemap(articles))
     print(f'Built {len(articles)} posts, {len(links)} URLs in {DIST}')
 if __name__=='__main__':main()
