@@ -2936,13 +2936,28 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
     }
 
     .article .related-articles .article-figure {
-        align-self: stretch;
+        align-self: start;
+        width: 110px;
+        height: 110px;
+        margin: 0;
+        overflow: hidden;
     }
 
     .article .related-articles .cover {
+        width: 110px;
+        height: 110px;
+        min-height: 0;
+        aspect-ratio: 1 / 1;
+        overflow: hidden;
+    }
+
+    .article .related-articles .cover img {
+        display: block;
+        width: 100%;
         height: 100%;
-        min-height: 110px;
-        aspect-ratio: auto;
+        max-height: 110px;
+        object-fit: cover;
+        object-position: center;
     }
 
     .article .related-articles .story-body {
