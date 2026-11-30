@@ -688,7 +688,7 @@ def create_responsive_previews(image_path):
 
             for width in sorted({
                 min(size, original.width)
-                for size in (320, 480, 960)
+                for size in (320, 480, 960, 1600)
             }):
                 height = max(
                     1,
@@ -731,8 +731,15 @@ def cover(a, show_credit=False, related=False):
         image_src = img
         responsive_attrs = ''
 
-        if not show_credit and not a.get('is_company', False):
+        if not a.get('is_company', False):
             variants = create_responsive_previews(img)
+
+            if not show_credit:
+                variants = [
+                    (url, width)
+                    for url, width in variants
+                    if width <= 960
+                ]
 
             if variants:
                 image_src = variants[-1][0]
@@ -742,7 +749,13 @@ def cover(a, show_credit=False, related=False):
                     for url, width in variants
                 )
 
-                if related:
+                if show_credit:
+                    sizes = (
+                        '(max-width: 620px) calc(100vw - 76px), '
+                        '(max-width: 900px) calc(100vw - 136px), '
+                        '700px'
+                    )
+                elif related:
                     sizes = '(max-width: 767px) 110px, 240px'
                 else:
                     sizes = (
@@ -773,8 +786,12 @@ def cover(a, show_credit=False, related=False):
 
         return (
             '<figure class="article-figure">'
-            '<div class="cover"><img loading="lazy" src="'
-            + esc(image_src) + '"'
+            '<div class="cover"><img '
+            + (
+                'loading="eager" fetchpriority="high" '
+                if show_credit else 'loading="lazy" '
+            )
+            + 'src="' + esc(image_src) + '"'
             + responsive_attrs
             + ' alt="' + alt + '"></div>'
             + (
