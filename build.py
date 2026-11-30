@@ -2301,12 +2301,18 @@ listing(
         )
     )
 
-    write(pathlib.Path('robots.txt'),'User-agent: *\nAllow: /\nSitemap: https://wipp-aktuell.de/sitemap.xml\n')
-
+    write(
+        pathlib.Path('robots.txt'),
+        'User-agent: *\n'
+        'Allow: /\n'
+        'Sitemap: https://wipp-aktuell.de/sitemap.xml\n'
+        'Sitemap: https://wipp-aktuell.de/news-sitemap.xml\n'
+    )
     links = (
         ['/', '/ueber-uns/', '/kontakt/', '/impressum/', '/datenschutz/', '/unternehmen/', '/werbung/']
         + [f'/rubrik/{slug(c)}/' for c in CATEGORIES]
         + [f'/artikel/{a["slug"]}/' for a in articles]
+        + [f'/unternehmen/{c["slug"]}/' for c in companies]
     )
 
     write(pathlib.Path('sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://wipp-aktuell.de{esc(p)}</loc></url>' for p in links)+'</urlset>')
