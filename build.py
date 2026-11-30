@@ -2841,6 +2841,8 @@ listing(
     print(
         'Artikel mit ermitteltem Aenderungsdatum:',
         len(article_lastmod)
-    )    write(pathlib.Path('news-sitemap.xml'), create_news_sitemap(articles))
+    )
+
+    write(pathlib.Path('news-sitemap.xml'), create_news_sitemap(articles))
     print(f'Built {len(articles)} posts, {len(links)} URLs in {DIST}')
 if __name__=='__main__':main()
