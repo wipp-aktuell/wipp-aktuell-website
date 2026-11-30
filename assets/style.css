@@ -2908,9 +2908,25 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
     display: none;
 }
 
+.article .related-articles .category-pills {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
 .article .related-articles .pill {
+    display: block;
     font-size: 9px;
     line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+    text-overflow: clip;
+    box-sizing: border-box;
 }
 
 .article .related-articles .meta {
