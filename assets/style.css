@@ -2831,3 +2831,39 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   color: var(--accent-hover);
   text-decoration: underline;
 }
+/* Verwandte Nachrichtenartikel */
+
+.related-articles {
+    margin-top: 32px;
+    margin-bottom: 28px;
+    padding-top: 24px;
+    border-top: 1px solid #dde5ec;
+}
+
+.related-articles > h2 {
+    margin: 0 0 18px;
+    font-family: var(--font-editorial);
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.related-articles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.related-articles-grid > .story {
+    min-width: 0;
+    height: 100%;
+}
+
+@media (max-width: 767px) {
+    .related-articles-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .related-articles > h2 {
+        font-size: 20px;
+    }
+}
