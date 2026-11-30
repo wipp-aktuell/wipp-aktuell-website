@@ -228,6 +228,102 @@ def info_ticker_bar():
     )
 
 
+GOOGLE_IMAGE_CACHE = {}
+
+
+def create_google_article_images(article):
+    image_path = article.get('cover') or ''
+
+    if not isinstance(image_path, str):
+        return []
+
+    if not image_path.startswith('/uploads/'):
+        return []
+
+    if '..' in image_path or '\\' in image_path:
+        return []
+
+    if image_path in GOOGLE_IMAGE_CACHE:
+        return GOOGLE_IMAGE_CACHE[image_path]
+
+    source = ROOT / 'public' / image_path.lstrip('/')
+
+    if not source.is_file():
+        return []
+
+    images = []
+
+    try:
+        from PIL import Image, ImageOps
+        import hashlib
+        import math
+
+        image_id = hashlib.sha256(
+            source.read_bytes()
+        ).hexdigest()[:32]
+
+        folder = DIST / 'google-images'
+        folder.mkdir(parents=True, exist_ok=True)
+
+        with Image.open(source) as original:
+            if getattr(original, 'is_animated', False):
+                return []
+
+            original = ImageOps.exif_transpose(original)
+
+            if original.mode not in ('RGB', 'RGBA'):
+                original = original.convert(
+                    'RGBA' if 'transparency' in original.info else 'RGB'
+                )
+
+            for label, rw, rh in (
+                ('16x9', 16, 9),
+                ('4x3', 4, 3),
+                ('1x1', 1, 1)
+            ):
+                scale = math.floor(min(
+                    1200 / rw,
+                    original.width / rw,
+                    original.height / rh
+                ))
+
+                width = scale * rw
+                height = scale * rh
+
+                if width * height < 50000:
+                    continue
+
+                preview = ImageOps.fit(
+                    original,
+                    (width, height),
+                    method=Image.Resampling.LANCZOS
+                )
+
+                filename = f'{image_id}-{label}.webp'
+                target = folder / filename
+
+                options = {
+                    'quality': 88,
+                    'method': 4
+                }
+
+                if original.info.get('icc_profile'):
+                    options['icc_profile'] = original.info['icc_profile']
+
+                preview.save(target, 'WEBP', **options)
+
+                images.append(
+                    'https://wipp-aktuell.de/google-images/'
+                    + filename
+                )
+
+    except Exception as error:
+        print('Google-Bildoptimierung fehlgeschlagen:', image_path, error)
+
+    GOOGLE_IMAGE_CACHE[image_path] = images
+    return images
+
+
 
 def news_article_jsonld(article):
     url = 'https://wipp-aktuell.de/artikel/' + article['slug'] + '/'
@@ -235,34 +331,73 @@ def news_article_jsonld(article):
     data = {
         '@context': 'https://schema.org',
         '@type': 'NewsArticle',
+        '@id': url + '#article',
+        'url': url,
         'mainEntityOfPage': {
             '@type': 'WebPage',
             '@id': url
         },
         'headline': article.get('title', ''),
         'description': article.get('summary', ''),
-        'datePublished': publication_date_iso(article.get('date', '')),
+        'inLanguage': 'de-DE',
+        'isAccessibleForFree': True,
+        'articleSection': article_categories(article),
         'author': {
             '@type': 'Organization',
-            'name': 'Wipperfürth aktuell'
+            '@id': 'https://wipp-aktuell.de/#organization',
+            'name': 'Wipperfürth aktuell',
+            'url': 'https://wipp-aktuell.de/ueber-uns/'
         },
         'publisher': {
             '@type': 'Organization',
+            '@id': 'https://wipp-aktuell.de/#organization',
             'name': 'Wipperfürth aktuell',
-            'url': 'https://wipp-aktuell.de/'
+            'url': 'https://wipp-aktuell.de/',
+            'logo': {
+                '@type': 'ImageObject',
+                'url': (
+                    'https://wipp-aktuell.de/'
+                    'assets/logo-wipp-aktuell.jpg'
+                )
+            },
+            'sameAs': [
+                'https://www.instagram.com/wipp_aktuell/'
+            ]
         }
     }
 
-    image = article.get('cover', '')
-    if image:
-        if image.startswith('/'):
-            image = 'https://wipp-aktuell.de' + image
-        data['image'] = image
+    published = publication_date_iso(
+        article.get('date', '')
+    )
+
+    if published:
+        data['datePublished'] = published
+
+    images = create_google_article_images(article)
+
+    if images:
+        data['image'] = images
+    else:
+        image = article.get('cover') or ''
+
+        if (
+            isinstance(image, str)
+            and image.startswith('/uploads/')
+            and '..' not in image
+            and '\\' not in image
+            and (ROOT / 'public' / image.lstrip('/')).is_file()
+        ):
+            data['image'] = [
+                'https://wipp-aktuell.de' + image
+            ]
 
     payload = json.dumps(data, ensure_ascii=False)
     payload = payload.replace('<', '\\u003c')
 
     return '<script type="application/ld+json">' + payload + '</script>'
+
+
+
 
 def esc(s): return html.escape(str(s or ''),quote=True)
 def safe_ad_url(value):
