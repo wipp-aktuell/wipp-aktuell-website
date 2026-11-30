@@ -640,14 +640,120 @@ def linkify_caption(text):
     parts.append(esc(text[start:]))
 
     return ''.join(parts)
-def cover(a, show_credit=False):
+PREVIEW_CACHE = {}
+
+def create_responsive_previews(image_path):
+    """Erstellt automatisch optimierte WebP-Vorschaubilder."""
+    from PIL import Image, ImageOps
+    import hashlib
+
+    if not isinstance(image_path, str):
+        return []
+
+    if not image_path.startswith('/uploads/'):
+        return []
+
+    if '..' in image_path or '\\' in image_path:
+        return []
+
+    if image_path in PREVIEW_CACHE:
+        return PREVIEW_CACHE[image_path]
+
+    source = ROOT / 'public' / image_path.lstrip('/')
+
+    if not source.is_file():
+        return []
+
+    variants = []
+    target_dir = DIST / 'previews'
+
+    try:
+        target_dir.mkdir(parents=True, exist_ok=True)
+
+        image_id = hashlib.sha256(
+            image_path.encode('utf-8')
+        ).hexdigest()[:24]
+
+        with Image.open(source) as original:
+            if getattr(original, 'is_animated', False):
+                PREVIEW_CACHE[image_path] = []
+                return []
+
+            original = ImageOps.exif_transpose(original)
+
+            if original.mode not in ('RGB', 'RGBA'):
+                original = original.convert(
+                    'RGBA' if 'transparency' in original.info else 'RGB'
+                )
+
+            for width in sorted({
+                min(size, original.width)
+                for size in (320, 480, 960)
+            }):
+                height = max(
+                    1,
+                    round(original.height * width / original.width)
+                )
+
+                preview = original.resize(
+                    (width, height),
+                    Image.Resampling.LANCZOS
+                )
+
+                filename = f'{image_id}-{width}.webp'
+                target = target_dir / filename
+
+                preview.save(
+                    target,
+                    'WEBP',
+                    quality=85,
+                    method=4
+                )
+
+                variants.append(
+                    ('/previews/' + filename, width)
+                )
+
+        PREVIEW_CACHE[image_path] = variants
+        return variants
+
+    except Exception as error:
+        print('Bildoptimierung fehlgeschlagen:', image_path, error)
+        PREVIEW_CACHE[image_path] = []
+        return []    
+def cover(a, show_credit=False, related=False):
     img = a.get('cover', '')
 
     if isinstance(img, str) and img.startswith('/uploads/') and '..' not in img:
         description = str(a.get('image_alt') or '').strip()
         alt = esc(description or a.get('title', ''))
         credit = str(a.get('image_credit') or '').strip()
+        image_src = img
+        responsive_attrs = ''
 
+        if not show_credit and not a.get('is_company', False):
+            variants = create_responsive_previews(img)
+
+            if variants:
+                image_src = variants[-1][0]
+
+                srcset = ', '.join(
+                    f'{url} {width}w'
+                    for url, width in variants
+                )
+
+                if related:
+                    sizes = '(max-width: 767px) 110px, 240px'
+                else:
+                    sizes = (
+                        '(max-width: 620px) calc(100vw - 38px), '
+                        '(max-width: 900px) 50vw, 390px'
+                    )
+
+                responsive_attrs = (
+                    ' srcset="' + esc(srcset) + '"'
+                    ' sizes="' + esc(sizes) + '"'
+                )
         caption_html = ''
 
         if show_credit:
@@ -668,7 +774,9 @@ def cover(a, show_credit=False):
         return (
             '<figure class="article-figure">'
             '<div class="cover"><img loading="lazy" src="'
-            + esc(img) + '" alt="' + alt + '"></div>'
+            + esc(image_src) + '"'
+            + responsive_attrs
+            + ' alt="' + alt + '"></div>'
             + (
                 '<figcaption class="image-details">'
                 + caption_html
@@ -881,7 +989,7 @@ def category_badges(a):
     return '<div class="category-pills"><span class="pill">' + text + '</span></div>'
 
 
-def card(a):
+def card(a, related=False):
     is_company = a.get('is_company', False)
 
     if is_company:
@@ -909,7 +1017,7 @@ def card(a):
     return (
         '<a class="story" data-search="' + esc(search_text) +
         '" href="' + esc(url) + '">'
-        + cover(a)
+        + cover(a, related=related)
         + '<div class="story-body">'
         + (
             '<span class="pill">' + esc(label) + '</span>'
@@ -962,7 +1070,7 @@ def related_articles(current, articles):
         'aria-label="Weitere Artikel zum Thema">'
         '<h2>Weitere Artikel zum Thema</h2>'
         '<div class="related-articles-grid">'
-        + ''.join(card(candidate) for candidate in selected)
+        + ''.join(card(candidate, related=True) for candidate in selected)
         + '</div></section>'
     )
 
