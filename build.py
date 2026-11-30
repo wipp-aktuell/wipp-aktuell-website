@@ -926,6 +926,47 @@ def card(a):
     )
 
 
+def related_articles(current, articles):
+    current_categories = set(article_categories(current))
+    matches = []
+
+    for candidate in articles:
+        if candidate['slug'] == current['slug']:
+            continue
+
+        common = current_categories.intersection(
+            article_categories(candidate)
+        )
+
+        if common:
+            matches.append((len(common), candidate))
+
+    matches.sort(
+        key=lambda item: (
+            item[0],
+            str(item[1].get('date') or ''),
+            item[1]['slug']
+        ),
+        reverse=True
+    )
+
+    selected = [
+        candidate for score, candidate in matches[:3]
+    ]
+
+    if not selected:
+        return ''
+
+    return (
+        '<section class="related-articles" '
+        'aria-label="Weitere Artikel zum Thema">'
+        '<h2>Weitere Artikel zum Thema</h2>'
+        '<div class="related-articles-grid">'
+        + ''.join(card(candidate) for candidate in selected)
+        + '</div></section>'
+    )
+
+
 
 def render_news_with_ads(articles, ads=None):
     ads = ads or []
@@ -1610,7 +1651,7 @@ listing(
     for a in articles:
         article=f'''<main class="wrap layout"><article class="article">{category_badges(a)}<h1>{esc(a['title'])}</h1><div class="meta">Veröffentlicht am {prettydate(a.get('date',''))}</div><p class="article-lead">{esc(a.get('summary',''))}</p>
 {cover(a, show_credit=True)}
-<div class="article-content">{md(a.get('body',''))}</div>{source_notice(a)}{ai_notice(a)}{share_buttons(a)}<p><a class="button" href="/">← Zurück zur Startseite</a></p></article>{sidebar()}</main>'''
+<div class="article-content">{md(a.get('body',''))}</div>{source_notice(a)}{ai_notice(a)}{share_buttons(a)}{related_articles(a, articles)}<p><a class="button" href="/">← Zurück zur Startseite</a></p></article>{sidebar()}</main>'''
         
         article = article + news_article_jsonld(a)
         social_preview = create_social_preview(a)
