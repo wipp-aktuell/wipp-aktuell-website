@@ -1281,6 +1281,72 @@ def sidebar():
 
 
     </aside>'''
+AD_IMAGE_CACHE = {}
+
+
+def optimize_ad_image(image_path):
+    if image_path in AD_IMAGE_CACHE:
+        return AD_IMAGE_CACHE[image_path]
+
+    result = image_path
+
+    try:
+        from PIL import Image, ImageOps
+        from io import BytesIO
+        import hashlib
+
+        if (
+            image_path.startswith('/uploads/')
+            and '..' not in image_path
+            and '\\' not in image_path
+        ):
+            source = ROOT / 'public' / image_path.lstrip('/')
+
+            if source.is_file():
+                raw = source.read_bytes()
+
+                with Image.open(BytesIO(raw)) as original:
+                    if (
+                        original.format in ('PNG', 'JPEG', 'WEBP')
+                        and not getattr(original, 'is_animated', False)
+                        and original.mode in ('RGB', 'RGBA', 'P', 'L', 'LA')
+                    ):
+                        image = ImageOps.exif_transpose(original)
+                        image = image.convert(
+                            'RGBA' if (
+                                'A' in image.getbands()
+                                or 'transparency' in image.info
+                            ) else 'RGB'
+                        )
+
+                        options = {
+                            'lossless': True,
+                            'quality': 90,
+                            'method': 4,
+                            'exact': True
+                        }
+
+                        if original.info.get('icc_profile'):
+                            options['icc_profile'] = original.info['icc_profile']
+
+                        buffer = BytesIO()
+                        image.save(buffer, 'WEBP', **options)
+                        optimized = buffer.getvalue()
+
+                        if len(optimized) < len(raw):
+                            name = hashlib.sha256(raw).hexdigest() + '.webp'
+                            folder = DIST / 'ad-images'
+                            folder.mkdir(parents=True, exist_ok=True)
+                            (folder / name).write_bytes(optimized)
+                            result = '/ad-images/' + name
+
+    except Exception as error:
+        print('Werbebild-Optimierung fehlgeschlagen:', image_path, error)
+
+    AD_IMAGE_CACHE[image_path] = result
+    return result
+
+
 
 def render_ad(ad):
     company = esc(ad.get('company', ''))
@@ -1295,9 +1361,10 @@ def render_ad(ad):
         and image.startswith('/uploads/')
         and '..' not in image
     ):
+        optimized_image = optimize_ad_image(image)
         image_html = (
             '<img class="ad-image" loading="lazy" src="'
-            + esc(image) + '" alt="' + image_alt + '">'
+            + esc(optimized_image) + '" alt="' + image_alt + '">'
         )
 
 
