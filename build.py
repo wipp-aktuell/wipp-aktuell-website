@@ -93,3 +93,2223 @@ def breaking_news_bar():
         '<span class="breaking-news-separator" '
         'aria-hidden="true">·</span>'
     ).join(items)
+
+    first_url = (
+        '/artikel/' + BREAKING_ARTICLES[0]['slug'] + '/'
+    )
+
+    return (
+        '<div class="breaking-news" '
+        'role="region" aria-label="Aktuelle Eilmeldungen">'
+        '<div class="wrap breaking-news-inner">'
+        '<a class="breaking-news-label" href="'
+        + esc(first_url) + '">EILMELDUNG</a>'
+        '<div class="breaking-news-window">'
+        '<div class="breaking-news-track">'
+        + ticker
+        + '</div></div></div></div>'
+    )
+
+
+
+def format_ticker_text(text):
+    # HTML-Zeichen sicher behandeln
+    text = html.escape(str(text or '').strip())
+
+    # Fett, kursiv und durchgestrichen
+    text = re.sub(
+        r'\*\*([^*\n]+)\*\*',
+        r'<strong>\1</strong>',
+        text
+    )
+    text = re.sub(
+        r'(?<!\*)\*([^*\n]+)\*(?!\*)',
+        r'<em>\1</em>',
+        text
+    )
+    text = re.sub(
+        r'~~([^~\n]+)~~',
+        r'<del>\1</del>',
+        text
+    )
+
+    # Laufleiste auf eine Zeile begrenzen
+    text = re.sub(r'\s*\n+\s*', ' ', text)
+
+    return text
+def info_ticker_bar():
+    if not INFO_ITEMS:
+        return ''
+
+    items = []
+
+    for info in INFO_ITEMS:
+        message = format_ticker_text(info.get('text'))
+        target = str(info.get('url') or '').strip()
+
+        # Nur interne Links oder gueltige Webadressen
+        if target.startswith('/') and not target.startswith('//'):
+            valid_url = (
+                target if not any(
+                    c.isspace() or c == '\\'
+                    for c in target
+                ) else ''
+            )
+        else:
+            valid_url = safe_ad_url(target)
+
+        if valid_url:
+            items.append(
+                '<a class="breaking-news-link" href="'
+                + esc(valid_url)
+                + '">'
+                + message
+                + '</a>'
+            )
+        else:
+            items.append(
+                '<span class="breaking-news-link">'
+                + message
+                + '</span>'
+            )
+
+    ticker = (
+        '<span class="breaking-news-separator" '
+        'aria-hidden="true">·</span>'
+    ).join(items)
+
+    return (
+        '<div class="breaking-news info-news" '
+        'role="region" aria-label="Aktuelle Hinweise">'
+        '<div class="wrap breaking-news-inner">'
+        '<span class="breaking-news-label">'
+        + esc(str(INFO_ITEMS[0].get('label') or 'AKTUELL').strip())
+        + '</span>'
+        '<div class="breaking-news-window">'
+        '<div class="breaking-news-track">'
+        + ticker
+        + '</div></div></div></div>'
+    )
+def info_ticker_bar():
+    if not INFO_ITEMS:
+        return ''
+
+    items = []
+
+    for info in INFO_ITEMS:
+        message = esc(str(info.get('text') or '').strip())
+
+        if message:
+            items.append(
+                '<span class="breaking-news-link">'
+                + message
+                + '</span>'
+            )
+
+    if not items:
+        return ''
+
+    ticker = (
+        '<span class="breaking-news-separator" '
+        'aria-hidden="true">·</span>'
+    ).join(items)
+
+    return (
+        '<div class="breaking-news info-news" '
+        'role="region" aria-label="Aktuelle Hinweise">'
+        '<div class="wrap breaking-news-inner">'
+        '<span class="breaking-news-label">'
+        + esc(str(INFO_ITEMS[0].get('label') or 'AKTUELL').strip())
+        + '</span>'
+        '<div class="breaking-news-window">'
+        '<div class="breaking-news-track">'
+        + ticker
+        + '</div></div></div></div>'
+    )
+
+
+
+def news_article_jsonld(article):
+    url = 'https://wipp-aktuell.de/artikel/' + article['slug'] + '/'
+
+    data = {
+        '@context': 'https://schema.org',
+        '@type': 'NewsArticle',
+        'mainEntityOfPage': {
+            '@type': 'WebPage',
+            '@id': url
+        },
+        'headline': article.get('title', ''),
+        'description': article.get('summary', ''),
+        'datePublished': publication_date_iso(article.get('date', '')),
+        'author': {
+            '@type': 'Organization',
+            'name': 'Wipperfürth aktuell'
+        },
+        'publisher': {
+            '@type': 'Organization',
+            'name': 'Wipperfürth aktuell',
+            'url': 'https://wipp-aktuell.de/'
+        }
+    }
+
+    image = article.get('cover', '')
+    if image:
+        if image.startswith('/'):
+            image = 'https://wipp-aktuell.de' + image
+        data['image'] = image
+
+    payload = json.dumps(data, ensure_ascii=False)
+    payload = payload.replace('<', '\\u003c')
+
+    return '<script type="application/ld+json">' + payload + '</script>'
+
+def esc(s): return html.escape(str(s or ''),quote=True)
+def safe_ad_url(value):
+    value = str(value or '').strip()
+
+    if not value:
+        return ''
+
+    try:
+        parsed = urlsplit(value)
+
+        if parsed.scheme not in ('https', 'http'):
+            return ''
+
+        if not parsed.hostname:
+            return ''
+
+        if parsed.username or parsed.password:
+            return ''
+
+        return value
+
+    except ValueError:
+        return ''
+def slug(s):
+    s=unicodedata.normalize('NFKD',str(s).lower()).replace('ß','ss')
+    s=''.join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r'(^-|-$)','',re.sub(r'[^a-z0-9]+','-',s)) or 'artikel'
+def prettydate(d):
+    try:return datetime.date.fromisoformat(str(d)[:10]).strftime('%d.%m.%Y')
+    except: return esc(d)
+def md(text):
+    # Render a restricted Markdown subset safely, without allowing raw HTML.
+    text = text or ''
+
+    # Zusaetzlichen Fettdruck aus H2- und H3-Ueberschriften entfernen
+    def clean_heading(match):
+        prefix = match.group(1)
+        heading_text = match.group(2)
+        heading_text = re.sub(
+            r'\*\*(.+?)\*\*',
+            r'\1',
+            heading_text
+        )
+        return prefix + heading_text
+
+    text = re.sub(
+        r'^(#{2,3}[ \t]+)(.*)$',
+        clean_heading,
+        text,
+        flags=re.MULTILINE
+    )
+
+    text = html.escape(text)
+    text=re.sub(r'!\[([^]]*)\]\((/uploads/[\w./-]+)\)',lambda m:'<img loading="lazy" alt="'+esc(html.unescape(m[1]))+'" src="'+m[2]+'">',text)
+    text=re.sub(r'\[([^]\n]+)\]\((mailto:[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})\)',lambda m:'<a href="'+m[2]+'">'+m[1]+'</a>',text)
+    text=re.sub(r'\[([^]]+)\]\((https?://[^\s)]+)\)',lambda m:'<a rel="noopener noreferrer" target="_blank" href="'+m[2]+'">'+m[1]+'</a>',text)
+        # Links ohne https:// automatisch erkennen
+    text = re.sub(
+        r'\[([^\]\n]+)\]\(((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?:/[^\s)"<]*)?)\)',
+        lambda m: (
+            '<a rel="noopener noreferrer" target="_blank" href="https://'
+            + html.escape(m.group(2), quote=True)
+            + '">'
+            + m.group(1)
+            + '</a>'
+        ),
+        text
+    )
+    text=re.sub(r'\*\*([^*\n]+)\*\*',r'<strong>\1</strong>',text)
+    text=re.sub(r'(?<!\*)\*([^*\n]+)\*(?!\*)',r'<em>\1</em>',text)
+    blocks = []
+    paragraph = []
+    list_items = []
+    list_type = None
+
+    def flush_paragraph():
+        if paragraph:
+            blocks.append(
+                '<p>' + '<br>'.join(paragraph) + '</p>'
+            )
+            paragraph.clear()
+
+    def flush_list():
+        nonlocal list_type
+        if list_items:
+            blocks.append(
+                '<' + list_type + '>'
+                + ''.join(
+                    '<li>' + item + '</li>'
+                    for item in list_items
+                )
+                + '</' + list_type + '>'
+            )
+            list_items.clear()
+        list_type = None
+
+    lines = text.strip().splitlines()
+    i = 0
+
+    while i < len(lines):
+        line = lines[i].strip()
+        i += 1
+
+        # Markdown-Tabellen erkennen
+        if i < len(lines) and '|' in line:
+            header_cells = [
+                cell.strip()
+                for cell in line.strip('|').split('|')
+            ]
+            separator_cells = [
+                cell.strip()
+                for cell in lines[i].strip().strip('|').split('|')
+            ]
+
+            is_table = (
+                len(header_cells) >= 2
+                and len(header_cells) == len(separator_cells)
+                and all(
+                    re.fullmatch(r':?-{3,}:?', cell)
+                    for cell in separator_cells
+                )
+            )
+
+            if is_table:
+                flush_paragraph()
+                flush_list()
+                i += 1
+
+                table_rows = [
+                    '<thead><tr>'
+                    + ''.join(
+                        '<th scope="col">' + cell + '</th>'
+                        for cell in header_cells
+                    )
+                    + '</tr></thead>'
+                ]
+
+                body_rows = []
+
+                while i < len(lines):
+                    row = lines[i].strip()
+
+                    if not row or '|' not in row:
+                        break
+
+                    cells = [
+                        cell.strip()
+                        for cell in row.strip('|').split('|')
+                    ]
+
+                    if len(cells) != len(header_cells):
+                        break
+
+                    body_rows.append(
+                        '<tr>'
+                        + ''.join(
+                            '<td>' + cell + '</td>'
+                            for cell in cells
+                        )
+                        + '</tr>'
+                    )
+                    i += 1
+
+                if body_rows:
+                    table_rows.append(
+                        '<tbody>'
+                        + ''.join(body_rows)
+                        + '</tbody>'
+                    )
+
+                blocks.append(
+                    '<div class="article-table-scroll">'
+                    '<table>'
+                    + ''.join(table_rows)
+                    + '</table>'
+                    '</div>'
+                )
+                continue
+
+        if not line:
+            flush_paragraph()
+            flush_list()
+            continue
+
+        # Markdown-Ueberschriften
+        heading = re.match(r'^(#{2,3})\s+(.+)$', line)
+
+        if heading:
+            flush_paragraph()
+            flush_list()
+            level = len(heading.group(1))
+            blocks.append(
+                '<h' + str(level) + '>'
+                + heading.group(2)
+                + '</h' + str(level) + '>'
+            )
+            continue
+
+        # Ungeordnete Listen: -, * oder +
+        bullet = re.match(r'^[-*+]\s+(.+)$', line)
+
+        # Nummerierte Listen: 1. oder 1)
+        numbered = re.match(r'^\d+[.)]\s+(.+)$', line)
+
+        if bullet or numbered:
+            flush_paragraph()
+            new_type = 'ul' if bullet else 'ol'
+
+            if list_type != new_type:
+                flush_list()
+                list_type = new_type
+
+            list_items.append(
+                (bullet or numbered).group(1)
+            )
+            continue
+
+        # Normaler Absatztext
+        flush_list()
+        paragraph.append(line)
+
+    flush_paragraph()
+    flush_list()
+
+    return '\n'.join(blocks)
+def base(title,description,content,active='',canonical='',article=False,image=''):
+    social_image = ''
+
+    if (
+        isinstance(image, str)
+        and image.startswith(('/uploads/', '/social/'))
+        and '..' not in image
+        and '\\' not in image
+    ):
+        social_image = 'https://wipp-aktuell.de' + image
+
+    social_tags = ''
+
+    if canonical:
+        social_tags += (
+            '<meta property="og:url" content="https://wipp-aktuell.de'
+            + esc(canonical) + '">'
+        )
+
+    if social_image:
+        social_tags += (
+            '<meta property="og:image" content="'
+            + esc(social_image) + '">'
+            '<meta name="twitter:image" content="'
+            + esc(social_image) + '">'
+        )
+    if social_image.startswith('https://wipp-aktuell.de/social/'):
+        social_tags += (
+            '<meta property="og:image:type" content="image/jpeg">'
+            '<meta property="og:image:width" content="1200">'
+            '<meta property="og:image:height" content="630">'
+            '<meta property="og:image:alt" content="'
+            + esc(title) + '">'
+        )
+
+
+    social_tags += (
+        '<meta name="twitter:card" content="summary_large_image">'
+        '<meta property="og:site_name" content="Wipperfürth aktuell">'
+    )
+    # Bisherige Rubriken bleiben im Hauptmenue
+    nav = ''.join(
+        f'<a href="/rubrik/{slug(cat)}/" '
+        f'class="{"active" if cat == active else ""}">'
+        f'{esc(cat)}</a>'
+        for cat in MAIN_CATEGORIES
+    )
+
+    # Zusaetzliche Rubriken im Dropdown "Mehr"
+    more_groups_html = ''.join(
+        '<section class="nav-more-group">'
+        '<h3>' + esc(group_name) + '</h3>'
+        + ''.join(
+            '<a href="/rubrik/' + slug(category) + '/"'
+            + (' class="active"' if category == active else '')
+            + '>' + esc(category) + '</a>'
+            for category in group_categories
+        )
+        + '</section>'
+        for group_name, group_categories in MORE_CATEGORY_GROUPS
+    )
+
+    more_active = any(
+        active in group_categories
+        for group_name, group_categories in MORE_CATEGORY_GROUPS
+    )
+
+    more_menu = (
+        '<details class="nav-more">'
+        '<summary class="nav-more-toggle'
+        + (' active' if more_active else '')
+        + '" aria-label="Weitere Rubriken öffnen">'
+        'Mehr <span aria-hidden="true">▾</span>'
+        '</summary>'
+        '<div class="nav-more-panel">'
+        + more_groups_html
+        + '</div></details>'
+    )
+    canonical_tag=f'<link rel="canonical" href="https://wipp-aktuell.de{esc(canonical)}">' if canonical else ''
+    footer_ad = (
+        BOTTOM_AD_HTML['content']
+        if (
+            canonical == '/'
+            or canonical.startswith('/rubrik/')
+            or canonical.startswith('/artikel/')
+        )
+        else ''
+    )    
+    
+    return f'''<!doctype html><html lang="de">
+<head>
+<link rel="icon" type="image/jpeg" href="/assets/logo-wipp-aktuell.jpg?v=2">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title) if title == 'Wipperfürth aktuell' else esc(title) + ' | Wipperfürth aktuell'}</title><meta name="description" content="{esc(description)}">{canonical_tag}<meta name="theme-color" content="#09243d"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}"><meta property="og:type" content="{'article' if article else 'website'}">{social_tags}
+<link rel="stylesheet" href="/assets/style.css?v=20261124-1"><script src="/assets/share.js?v=1" defer></script>
+</head><body><a class="skip-link" href="#hauptinhalt">Direkt zum Inhalt springen</a><div class="topline"><div class="wrap"><span>Dein Nachrichtenportal für die älteste Stadt des Bergischen Landes</span><a href="https://www.instagram.com/wipp_aktuell/" target="_blank" rel="noopener noreferrer">Instagram: @wipp_aktuell ↗</a>{more_menu}</div></div>{breaking_news_bar()}<header class="masthead"><div class="wrap masthead-inner"><a href="/" aria-label="Wipperfürth aktuell Startseite">
+<div class="brand-with-logo">
+  <img class="site-logo" src="/assets/logo-wipp-aktuell.jpg" alt="Logo von Wipperfürth aktuell">
+  <div class="brand-text">
+    <div class="brand">Wipperfürth <strong>aktuell.</strong></div>
+    <div class="brand-sub">Lokal. Unabhängig. Informiert.</div>
+  </div>
+</div>
+</a><div class="weather-header"><span id="wipp-wetter" hidden aria-label="Wetter in Wipperfürth"></span></div></div></header>{info_ticker_bar()}<nav class="nav" aria-label="Rubriken"><div class="wrap nav-inner"><a href="/" class="{'active' if not active else ''}">
+Startseite</a>{nav}<a href="/unternehmen/" class="{'active' if canonical.startswith('/unternehmen/') else ''}">Unternehmen</a>
+<a href="/werbung/" class="{'active' if canonical == '/werbung/' else ''}">Werbung schalten</a>
+</div><p class="nav-swipe-hint">← Weitere Rubriken durch Wischen entdecken →</p></nav><div id="hauptinhalt" tabindex="-1"></div>{content}{footer_ad}<footer class="footer"><div class="wrap footer-inner"><div><h3>Wipperfürth aktuell.</h3><p>Lokale Nachrichten und Geschichten aus Wipperfürth. Unabhängiges, nichtamtliches Nachrichtenangebot.</p></div><div><a href="/ueber-uns/">Über uns</a><a href="/kontakt/">Kontakt</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a><a href="https://www.instagram.com/wipp_aktuell/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div></div></footer><script src="/assets/app.js?v=20261111-2
+
+
+
+4." defer></script></body></html>'''
+def write(path,txt):
+    p=DIST/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(txt,encoding='utf-8')
+
+def linkify_caption(text):
+    """Webadressen in Bildunterschriften sicher verlinken."""
+    text = str(text or '')
+
+    pattern = re.compile(
+        r'(?<![\w@])(?:https?://|www\.)[^\s<>"\']+',
+        re.IGNORECASE
+    )
+
+    parts = []
+    start = 0
+
+    for match in pattern.finditer(text):
+        parts.append(esc(text[start:match.start()]))
+
+        found = match.group(0)
+        url = found.rstrip('.,;:!?)]}')
+        trailing = found[len(url):]
+
+        href = (
+            url if url.lower().startswith(('http://', 'https://'))
+            else 'https://' + url
+        )
+
+        parts.append(
+            '<a href="' + esc(href) + '" '
+            'target="_blank" '
+            'rel="noopener noreferrer">'
+            + esc(url) + '</a>'
+        )
+
+        parts.append(esc(trailing))
+        start = match.end()
+
+    parts.append(esc(text[start:]))
+
+    return ''.join(parts)
+def cover(a, show_credit=False):
+    img = a.get('cover', '')
+
+    if isinstance(img, str) and img.startswith('/uploads/') and '..' not in img:
+        description = str(a.get('image_alt') or '').strip()
+        alt = esc(description or a.get('title', ''))
+        credit = str(a.get('image_credit') or '').strip()
+
+        caption_html = ''
+
+        if show_credit:
+            if description:
+                caption_html += (
+                    '<div class="image-caption">'
+                    + linkify_caption(description)
+                    + '</div>'
+                )
+
+            if credit:
+                caption_html += (
+                    '<div class="image-credit">'
+                    'Foto: ' + linkify_caption(credit) +
+                    '</div>'
+                )
+
+        return (
+            '<figure class="article-figure">'
+            '<div class="cover"><img loading="lazy" src="'
+            + esc(img) + '" alt="' + alt + '"></div>'
+            + (
+                '<figcaption class="image-details">'
+                + caption_html
+                + '</figcaption>'
+                if caption_html else ''
+            )
+            + '</figure>'
+        )
+
+    return '<div class="cover">Wipperfürth aktuell</div>'
+
+def share_buttons(a):
+    url = (
+        'https://wipp-aktuell.de/artikel/'
+        + a['slug'] + '/'
+    )
+    title = str(a.get('title') or 'Wipperfürth aktuell')
+
+    whatsapp_url = (
+        'https://api.whatsapp.com/send?text='
+        + quote(title + '\n' + url)
+    )
+    facebook_url = (
+        'https://www.facebook.com/sharer/sharer.php?u='
+        + quote(url, safe='')
+    )
+    x_url = (
+        'https://twitter.com/intent/tweet?text='
+        + quote(title)
+        + '&url=' + quote(url, safe='')
+    )
+
+    return (
+        '<section class="article-share" aria-label="Artikel teilen">'
+        '<h2>Diesen Artikel teilen</h2>'
+        '<div class="article-share-buttons">'
+        '<a class="share-button" href="' + esc(whatsapp_url) + '" '
+        'target="_blank" rel="noopener noreferrer">'
+        'WhatsApp</a>'
+        '<a class="share-button" href="' + esc(facebook_url) + '" '
+        'target="_blank" rel="noopener noreferrer">'
+        'Facebook</a>'
+        '<a class="share-button" href="' + esc(x_url) + '" '
+        'target="_blank" rel="noopener noreferrer">'
+        'X</a>'
+        '<button type="button" class="share-button" '
+        'data-share-action="copy" data-share-url="' + esc(url) + '">'
+        'Link kopieren</button>'
+        '<button type="button" class="share-button" '
+        'data-share-action="native" data-share-url="' + esc(url) + '" '
+        'data-share-title="' + esc(title) + '" hidden>'
+        'Weitere teilen</button>'
+        '</div>'
+        '<p class="share-feedback" role="status" aria-live="polite"></p>'
+        '</section>'
+    )
+def source_notice(a):
+    sources = a.get('sources') or []
+
+    if not isinstance(sources, list):
+        sources = []
+
+    sources = [
+        str(source).strip()
+        for source in sources
+        if isinstance(source, str) and source.strip()
+    ]
+
+    # Alte Artikel mit einzelnem Quellenfeld unterstuetzen
+    if not sources:
+        old_source = a.get('source') or ''
+        if isinstance(old_source, str) and old_source.strip():
+            sources = [old_source.strip()]
+
+    if not sources:
+        return ''
+
+    # Markdown-Links und ausgeschriebene Webadressen erkennen
+    link_pattern = re.compile(
+        r'\[([^\]\n]+)\]\((https?://[^\s)]+)\)'
+        r'|(https?://[^\s<>"\']+)',
+        re.IGNORECASE
+    )
+
+    def format_source(source):
+        result = []
+        position = 0
+
+        for match in link_pattern.finditer(source):
+            result.append(esc(source[position:match.start()]))
+
+            if match.group(2):
+                # Markdown: [Bezeichnung](https://beispiel.de)
+                url = match.group(2)
+                label = match.group(1)
+                endzeichen = ''
+            else:
+                # Ausgeschriebene URL
+                url = match.group(3)
+                endzeichen = ''
+
+                while url and url[-1] in '.,;:!?)]':
+                    endzeichen = url[-1] + endzeichen
+                    url = url[:-1]
+
+                label = url
+
+            if url:
+                result.append(
+                    '<a href="' + esc(url) + '" '
+                    'target="_blank" '
+                    'rel="noopener noreferrer">'
+                    + esc(label) + '</a>'
+                )
+
+            result.append(esc(endzeichen))
+            position = match.end()
+
+        result.append(esc(source[position:]))
+        return ''.join(result)
+
+    items = ''.join(
+        '<li>' + format_source(source) + '</li>'
+        for source in sources
+    )
+
+    label = 'Quelle' if len(sources) == 1 else 'Quellen'
+
+    return (
+        '<details class="source-details">'
+        '<summary class="source-details-toggle">'
+        'Quellen und weiterführende Links ('
+        + str(len(sources))
+        + ')</summary>'
+        '<ul class="source-notice-list">'
+        + items
+        + '</ul>'
+        '</details>'
+    )
+
+
+def ai_notice(a):
+    usage = a.get('ai_usage', 'Keine KI')
+
+    notices = {
+        'KI-unterstützt, redaktionell geprüft':
+            'Dieser Beitrag wurde mit Unterstützung künstlicher '
+            'Intelligenz erstellt und vor der Veröffentlichung '
+            'redaktionell geprüft. Die redaktionelle Verantwortung '
+            'liegt bei Wipperfürth aktuell.',
+
+        'KI-generiert, redaktionell geprüft':
+            'Dieser Beitrag wurde mithilfe künstlicher Intelligenz '
+            'generiert und vor der Veröffentlichung redaktionell '
+            'geprüft. Die redaktionelle Verantwortung liegt bei '
+            'Wipperfürth aktuell.',
+
+        'KI-generiert, ohne redaktionelle Prüfung':
+            'Dieser Beitrag wurde mithilfe künstlicher Intelligenz '
+            'generiert und nicht redaktionell geprüft.'
+    }
+
+    notice = notices.get(usage, '')
+
+    if not notice:
+        return ''
+
+    return (
+        '<div class="ai-notice" role="note">'
+        '<strong>Hinweis zur Erstellung</strong>'
+        '<p>' + esc(notice) + '</p>'
+        '</div>'
+    )
+
+def article_categories(a):
+    selected = a.get('categories')
+
+    # Auch ältere Artikel mit nur einer Rubrik unterstützen
+    if not isinstance(selected, list) or not selected:
+        selected = a.get('category') or 'Stadtleben'
+
+    if isinstance(selected, str):
+        selected = [selected]
+
+    # Frühere Rubrikbezeichnungen berücksichtigen
+    aliases = {
+        'Deutschland': 'Panorama',
+        'Weltgeschehen': 'Panorama'
+    }
+
+    selected = [
+        aliases.get(category, category)
+        for category in selected
+    ]
+
+    # Nur gültige Rubriken übernehmen
+    categories = [
+        category for category in CATEGORIES
+        if category in selected
+    ]
+
+    return categories or ['Stadtleben']
+
+
+def category_badges(a):
+    categories = article_categories(a)
+
+    text = ' · '.join(esc(category) for category in categories)
+
+    return '<div class="category-pills"><span class="pill">' + text + '</span></div>'
+
+
+def card(a):
+    is_company = a.get('is_company', False)
+
+    if is_company:
+        url = '/unternehmen/' + a['slug'] + '/'
+        label = 'Anzeige · Unternehmensvorstellung'
+        search_category = 'Unternehmen ' + a.get('category', '')
+        meta_label = 'Unternehmen ansehen'
+    else:
+        url = '/artikel/' + a['slug'] + '/'
+        label = ''
+        search_category = ' '.join(article_categories(a))
+        meta_label = 'weiterlesen'
+
+    search_text = (
+        a['title'] + ' ' +
+        a.get('summary', '') + ' ' +
+        search_category
+    ).lower()
+
+    date_html = (
+        prettydate(a['date']) + ' · '
+        if a.get('date') else ''
+    )
+
+    return (
+        '<a class="story" data-search="' + esc(search_text) +
+        '" href="' + esc(url) + '">'
+        + cover(a)
+        + '<div class="story-body">'
+        + (
+            '<span class="pill">' + esc(label) + '</span>'
+            if is_company else category_badges(a)
+        )
+        + '<h3>' + esc(a['title']).replace(
+            'Sportstättennutzungsgebühren',
+            'Sportstätten&shy;nutzungs&shy;gebühren'
+        ) + '</h3>'
+        + '<p>' + esc(a.get('summary', '')) + '</p>'
+        + '<div class="meta">'
+        + date_html + meta_label + ' →'
+        + '</div></div></a>'
+    )
+
+
+
+def render_news_with_ads(articles, ads=None):
+    ads = ads or []
+    parts = []
+    ad_index = 0
+
+    for index, article in enumerate(articles):
+        parts.append(card(article))
+
+        if (index + 1) % 4 == 0 and ad_index < len(ads):
+            parts.append(render_ad(ads[ad_index]))
+            ad_index += 1
+
+    # Verbleibende Anzeigen auch bei wenigen Artikeln anzeigen
+    while ad_index < len(ads):
+        parts.append(render_ad(ads[ad_index]))
+        ad_index += 1
+
+    return ''.join(parts)
+
+
+def event_calendar():
+    folder = ROOT / 'content' / 'events'
+    events = []
+    today = datetime.date.today().isoformat()
+
+    if folder.exists():
+        for file in folder.glob('*.json'):
+            try:
+                event = json.loads(
+                    file.read_text(encoding='utf-8')
+                )
+
+                date = str(event.get('date') or '')[:10]
+
+                if (
+                    event.get('published', False)
+                    and date >= today
+                    and event.get('title')
+                ):
+                    datetime.date.fromisoformat(date)
+                    events.append(event)
+
+            except (ValueError, OSError, TypeError):
+                continue
+
+    events.sort(key=lambda e: (
+        str(e.get('date', '')),
+        str(e.get('time', ''))
+    ))
+
+    months = [
+        'Jan', 'Feb', 'Mär', 'Apr',
+        'Mai', 'Jun', 'Jul', 'Aug',
+        'Sep', 'Okt', 'Nov', 'Dez'
+    ]
+
+    items = []
+
+    for event in events:
+        date = datetime.date.fromisoformat(
+            str(event['date'])[:10]
+        )
+
+        day = date.strftime('%d')
+        month = months[date.month - 1]
+
+        title = esc(str(event['title']))
+        location = esc(str(event.get('location') or ''))
+        time = esc(str(event.get('time') or ''))
+
+        details = ' · '.join(
+            part for part in (time, location) if part
+        )
+
+        url = str(event.get('url') or '').strip()
+
+        if url.startswith(('https://', 'http://')):
+            title = (
+                '<a href="' + esc(url) + '" '
+                'target="_blank" '
+                'rel="noopener noreferrer">'
+                + title + '</a>'
+            )
+
+        items.append(
+            '<div class="calendar-item">'
+            '<div class="calendar-date">'
+            '<strong>' + day + '</strong>'
+            '<small>' + month + '</small>'
+            '</div>'
+            '<div class="calendar-details">'
+            '<strong>' + title + '</strong>'
+            + (
+                '<small>' + details + '</small>'
+                if details else ''
+            )
+            + '</div></div>'
+        )
+
+
+    if len(items) > 5:
+        content = (
+            ''.join(items[:5])
+            + '<details class="calendar-expand">'
+            + '<summary>'
+            + '<span class="calendar-show-more">'
+            + 'Alle Veranstaltungen anzeigen'
+            + '</span>'
+            + '<span class="calendar-show-less">'
+            + 'Weniger anzeigen'
+            + '</span>'
+            + '</summary>'
+            + ''.join(items[5:])
+            + '</details>'
+        )
+    elif items:
+        content = ''.join(items)
+    else:
+        content = '<p>Derzeit sind keine Termine eingetragen.</p>'
+
+
+    return (
+        '<section class="sidebox event-calendar">'
+        '<h3>Veranstaltungen</h3>'
+        '<p class="calendar-intro">'
+        'Das ist los in Wipperfürth</p>'
+        + content
+        + '</section>'
+    )
+
+
+
+
+
+def sidebar():
+    tags = ''.join(
+        f'<a class="tag" href="/rubrik/{slug(c)}/">'
+        f'{esc(c)}</a>'
+        for c in MAIN_CATEGORIES
+    )
+
+    more_tags = ''.join(
+        f'<a class="tag" href="/rubrik/{slug(c)}/">'
+        f'{esc(c)}</a>'
+        for c in CATEGORIES
+        if c not in MAIN_CATEGORIES
+    )
+
+    more_count = len(CATEGORIES) - len(MAIN_CATEGORIES)
+
+    return f'''<aside class="sidebar">
+    {event_calendar()}
+    {SIDEBAR_AD_HTML['Sidebar-1']}
+    <section class="sidebox">
+      
+<h3 class="instagram-heading">
+  <img
+    src="/assets/instagram-glyph.svg"
+    alt=""
+    class="instagram-icon">
+  Auf Instagram
+</h3>
+
+
+      <p>Weitere Meldungen, Eindrücke und Beiträge findest du
+      auf unserem offiziellen Instagram-Profil.</p>
+      <a class="button"
+         target="_blank"
+         rel="noopener noreferrer"
+         href="https://www.instagram.com/wipp_aktuell/">
+        @wipp_aktuell öffnen ↗
+      </a>
+
+    </section>
+    {SIDEBAR_AD_HTML['Sidebar-2']}
+
+    <section class="sidebox">
+<h3>Unsere Rubriken</h3>
+
+<div class="taglist">{tags}</div>
+
+<details class="sidebar-more-categories">
+  <summary>
+    Weitere {more_count} Rubriken anzeigen
+  </summary>
+  <div class="taglist sidebar-more-taglist">
+    {more_tags}
+  </div>
+</details>
+    </section>
+    {SIDEBAR_AD_HTML['Sidebar-3']}
+
+    
+<section class="hinweis-bildkachel">
+  <a href="mailto:info@wipp-aktuell.de"
+     aria-label="Hinweis per E-Mail an Wipperfürth aktuell senden">
+    <img
+      src="/assets/hinweis-senden.png"
+      alt="Hinweis senden – lokale Nachrichten und Veranstaltungshinweise an info@wipp-aktuell.de"
+      loading="lazy">
+  </a>
+</section>
+
+
+    </aside>'''
+
+def render_ad(ad):
+    company = esc(ad.get('company', ''))
+    description = esc(ad.get('description', ''))
+    image = ad.get('image') or ''
+    image_alt = esc(ad.get('image_alt') or company)
+    target = safe_ad_url(ad.get('target_url'))
+    
+    image_html = ''
+    if (
+        isinstance(image, str)
+        and image.startswith('/uploads/')
+        and '..' not in image
+    ):
+        image_html = (
+            '<img class="ad-image" loading="lazy" src="'
+            + esc(image) + '" alt="' + image_alt + '">'
+        )
+
+
+    content = (
+        '<div class="ad-full-image">'
+        + image_html
+        + '</div>'
+        if image_html
+        else (
+            '<div class="ad-content">'
+            '<div class="ad-text">'
+            '<strong class="ad-company">' + company + '</strong>'
+            + ('<p>' + description + '</p>' if description else '')
+            + '</div></div>'
+        )
+    )
+
+
+    if target:
+        content = (
+            '<a class="ad-link" href="' + esc(target)
+            + '" target="_blank" rel="sponsored noopener noreferrer">'
+            + content + '</a>'
+        )
+
+    return (
+        '<aside class="advertisement" aria-label="Werbung">'
+        '<div class="ad-label">Anzeige</div>'
+        + content
+        + '</aside>'
+    )
+def ad_is_active(ad, today):
+    if not ad.get('active', False):
+        return False
+
+    start = str(ad.get('start_date') or '')[:10]
+    end = str(ad.get('end_date') or '')[:10]
+
+    if not start or not end:
+        return False
+
+    return start <= today <= end
+
+
+def check_ad_bookings(ads):
+    limits = {
+        'Premium-Startseite': 1,
+        'Standard-Startseite': 3,
+        'Sidebar-1': 1,
+        'Sidebar-2': 1,
+        'Sidebar-3': 1,
+        'Footer-Banner': 1,
+    }
+
+    bookings = {}
+
+    
+    for ad in ads:
+        status = ad.get('booking_status', '')
+
+        if status not in ('Reserviert', 'Bestätigt'):
+            continue
+
+
+        placement = ad.get('placement', '')
+        category = ad.get('category', '')
+
+        if placement == 'Rubrikensponsor':
+            if not category:
+                continue
+            key = (placement, category)
+            limit = 1
+        elif placement in limits:
+            key = (placement, '')
+            limit = limits[placement]
+        else:
+            continue
+
+        try:
+            start = datetime.date.fromisoformat(
+                str(ad.get('start_date', ''))[:10]
+            )
+            end = datetime.date.fromisoformat(
+                str(ad.get('end_date', ''))[:10]
+            )
+        
+        except (ValueError, TypeError):
+            print(
+                'WARNUNG: Ungueltiges Buchungsdatum:',
+                ad.get('title')
+            )
+            continue
+
+
+        if end < start:
+            print('WARNUNG: Enddatum vor Startdatum:', ad.get('title'))
+            continue
+
+        bookings.setdefault(key, []).append(
+            (start, end, ad.get('title', 'Ohne Namen'), limit)
+        )
+
+    for key, entries in bookings.items():
+        events = []
+
+        for start, end, title, limit in entries:
+            events.append((start, 1, title))
+            events.append((end + datetime.timedelta(days=1), -1, title))
+
+        events.sort(key=lambda event: event[0])
+
+        count = 0
+        warned = False
+
+        for date, change, title in events:
+            count += change
+
+            if count > entries[0][3] and not warned:
+                print(
+                    'WARNUNG: Werbeplatz ueberbucht:',
+                    key,
+                    'ab',
+                    date.isoformat()
+                )
+                warned = True
+
+
+
+def select_ads(ads, placement, today, category=None):
+    selected = []
+
+    for ad in ads:
+        if not ad_is_active(ad, today):
+            continue
+
+        if ad.get('placement') != placement:
+            continue
+
+        if placement == 'Rubrikensponsor':
+            if ad.get('category') != category:
+                continue
+
+        selected.append(ad)
+
+    return sorted(
+        selected,
+        key=lambda ad: int(ad.get('priority') or 1)
+    )
+
+
+def listing(title,description,arr,home=False,premium_ad='',standard_ads=None):
+    
+    if home:
+        hero = (
+            '<div class="hero hero-startseite">'
+            '<div class="wrap">'
+            '<div class="eyebrow">Nachrichten für Wipperfürth</div>'
+            '<h1>Was unsere Stadt bewegt.</h1>'
+            '<p>Aktuelle Nachrichten, Hintergründe und Geschichten '
+            'aus Wipperfürth – übersichtlich an einem Ort.</p>'
+            '</div></div>'
+        )
+    else:
+        hero_classes = {
+            'Stadtleben': 'hero-stadtleben',
+            'Blaulicht': 'hero-blaulicht',
+            'Verkehr': 'hero-verkehr',
+            'Politik': 'hero-politik',
+            'Wirtschaft': 'hero-wirtschaft',
+            'Veranstaltungen': 'hero-veranstaltungen',
+            'Sport': 'hero-sport',
+            'Stadtgeschichte': 'hero-stadtgeschichte',
+        }
+        hero_class = hero_classes.get(title, '')
+
+        hero = (
+            f'<div class="hero {hero_class}">'
+            '<div class="wrap">'
+            '<div class="eyebrow">Wipperfürth aktuell</div>'
+            f'<h1>{esc(title)}</h1>'
+            f'<p>{esc(description)}</p>'
+            '</div></div>'
+        )
+
+    text = f'<div class="cards">{render_news_with_ads(arr, standard_ads)}</div>' if arr or standard_ads else '<div class="empty">In dieser Rubrik sind noch keine Artikel veröffentlicht.</div>' 
+    return hero+premium_ad+f'''<main class="wrap layout"><section>
+<div class="section-heading">
+{'<h2>Neueste Beiträge</h2>' if home else ''}
+<small>{len(arr)} Beiträge</small>
+</div>
+{text}
+</section>{sidebar()}</main>'''
+def create_news_sitemap(articles):
+    # Nur Nachrichten aus den letzten 48 Stunden aufnehmen.
+    now = datetime.datetime.now(ZoneInfo('Europe/Berlin'))
+    cutoff = now - datetime.timedelta(days=2)
+    entries = []
+
+    for article in articles:
+        raw_date = str(article.get('date') or '').strip()
+        try:
+            published = datetime.datetime.fromisoformat(
+                raw_date.replace('Z', '+00:00')
+            )
+        except ValueError:
+            continue
+
+        if published.tzinfo is None:
+            published = published.replace(
+                tzinfo=ZoneInfo('Europe/Berlin')
+            )
+
+        if not cutoff <= published <= now:
+            continue
+
+        # Keine Uhrzeit erfinden, wenn nur das Datum gespeichert ist.
+        publication_date = publication_date_iso(raw_date)
+
+        entries.append(
+            '<url>'
+            '<loc>https://wipp-aktuell.de/artikel/'
+            + esc(article['slug']) + '/</loc>'
+            '<news:news>'
+            '<news:publication>'
+            '<news:name>Wipperfürth aktuell</news:name>'
+            '<news:language>de</news:language>'
+            '</news:publication>'
+            '<news:publication_date>' + esc(publication_date)
+            + '</news:publication_date>'
+            '<news:title>' + esc(article['title']) + '</news:title>'
+            '</news:news>'
+            '</url>'
+        )
+
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'
+        + ''.join(entries)
+        + '</urlset>'
+    )
+def create_social_preview(article):
+    """Erstellt automatisch ein Social-Media-Vorschaubild."""
+
+    from PIL import Image, ImageOps
+
+    cover = article.get('cover') or ''
+
+    if not isinstance(cover, str) or not cover.startswith('/uploads/'):
+        return cover
+
+    if '..' in cover or '\\' in cover:
+        return ''
+
+    source = ROOT / 'public' / cover.lstrip('/')
+
+    if not source.is_file():
+        print('Social-Vorschau: Bild nicht gefunden:', cover)
+        return cover
+
+    filename = article['slug'] + '.jpg'
+    target_dir = DIST / 'social'
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / filename
+
+    try:
+        with Image.open(source) as original:
+            original = ImageOps.exif_transpose(original)
+            original = original.convert('RGB')
+
+            # Ausschliesslich das Vorschaubild zuschneiden.
+            # Das Bild im Artikel bleibt unveraendert.
+            preview = ImageOps.fit(
+                original,
+                (1200, 630),
+                method=Image.Resampling.LANCZOS
+            )
+
+            # Dateigroesse moeglichst klein halten.
+            for quality in (82, 75, 68, 60):
+                preview.save(
+                    target,
+                    'JPEG',
+                    quality=quality,
+                    optimize=True
+                )
+
+                if target.stat().st_size <= 300_000:
+                    break
+
+        return '/social/' + filename
+
+    except (OSError, ValueError) as error:
+        print('Social-Vorschau fehlgeschlagen:', error)
+        return cover
+
+
+
+def main():
+    if DIST.exists():shutil.rmtree(DIST)
+    shutil.copytree(ROOT/'assets',DIST/'assets')
+    if (ROOT/'public').exists():shutil.copytree(ROOT/'public',DIST,dirs_exist_ok=True)
+    articles=[];used=set()
+    for file in ARTICLES.glob('*.json'):
+        data=json.loads(file.read_text(encoding='utf-8'))
+        if not data.get('published',False):continue
+        if not data.get('title'):continue
+        data['category']=data.get('category','Stadtleben')
+        data['slug']=slug(file.stem)
+        if data['slug'] in used:raise ValueError('Duplicate article slug: '+data['slug'])
+        used.add(data['slug']);articles.append(data)
+    articles.sort(key=lambda a:(str(a.get('date','')),a['slug']),reverse=True)
+    ads = []
+    BREAKING_ARTICLES.clear()
+    BREAKING_ARTICLES.extend(
+        article for article in articles
+        if article.get('breaking') is True
+    )
+    # Aktuelle Hinweise aus PagesCMS einlesen
+    INFO_ITEMS.clear()
+    info_folder = ROOT / 'content' / 'notifications'
+
+    if info_folder.exists():
+        for file in sorted(info_folder.glob('*.json')):
+            try:
+                info = json.loads(
+                    file.read_text(encoding='utf-8')
+                )
+            except (ValueError, OSError):
+                continue
+
+            if not isinstance(info, dict):
+                continue
+
+            if (
+                info.get('active') is True
+                and str(info.get('text') or '').strip()
+            ):
+                INFO_ITEMS.append(info)
+    if ADS.exists():
+        for file in ADS.glob('*.json'):
+            data = json.loads(
+                file.read_text(encoding='utf-8')
+            )
+            ads.append(data)
+
+    companies = []
+
+    if COMPANIES.exists():
+        for file in COMPANIES.glob('*.json'):
+            data = json.loads(
+                file.read_text(encoding='utf-8')
+            )
+
+            if not data.get('published', False):
+                continue
+
+            if not data.get('title'):
+                continue
+
+            data['slug'] = slug(file.stem)
+            companies.append(data)
+
+    # Unternehmensvorstellungen: neueste zuerst
+    companies.sort(
+        key=lambda company: (
+            str(company.get('date') or ''),
+            company['slug']
+        ),
+        reverse=True
+    )
+
+    print(f'Unternehmensvorstellungen eingelesen: {len(companies)}')
+
+
+    print(f'Werbeanzeigen eingelesen: {len(ads)}')
+    check_ad_bookings(ads)
+    today = datetime.datetime.now(ZoneInfo('Europe/Berlin')).date().isoformat()
+    for placement in ('Sidebar-1', 'Sidebar-2', 'Sidebar-3'):
+        selected = select_ads(ads, placement, today)
+        SIDEBAR_AD_HTML[placement] = (
+            render_ad(selected[0]) if selected else ''
+        )
+    footer_ads = select_ads(ads, 'Footer-Banner', today)
+    BOTTOM_AD_HTML['content'] = (
+        render_ad(footer_ads[0]) if footer_ads else ''
+    )
+    premium_ads = select_ads(ads, 'Premium-Startseite', today)
+    premium_html = render_ad(premium_ads[0]) if premium_ads else ''
+    standard_ads = select_ads(ads, 'Standard-Startseite', today)[:3]
+    
+    # Nachrichten und Unternehmensvorstellungen
+    # für die Startseite zusammenführen
+    homepage_entries = [
+        article for article in articles
+        if article.get('show_on_home', True) is not False
+    ]
+
+    for company in companies:
+        if company.get('show_on_home', True) is False:
+            continue
+
+        company_entry = dict(company)
+        company_entry['is_company'] = True
+
+        homepage_entries.append(company_entry)
+
+    # Neueste Beiträge zuerst
+    homepage_entries.sort(
+        key=lambda entry: (
+            str(entry.get('date') or ''),
+            entry['slug']
+        ),
+        reverse=True
+    )
+
+
+    write(pathlib.Path('index.html'),base('Wipperfürth aktuell','Aktuelle Nachrichten, Stadtleben und Hintergründe aus Wipperfürth.',listing('Stadtleben','',homepage_entries,True,premium_ad=premium_html,standard_ads=standard_ads)
+,canonical='/'))
+    RUBRIK_BESCHREIBUNGEN = {
+        'Stadtleben': 'Was Wipperfürth bewegt – Menschen, Alltag und Geschichten aus unserer Stadt.',
+        'Blaulicht': 'Polizei, Feuerwehr und Rettungsdienste – aktuelle Einsätze und Entwicklungen.',
+        'Verkehr': 'Baustellen, Sperrungen und Mobilität – was auf unseren Straßen wichtig ist.',
+        'Politik': 'Entscheidungen, Debatten und Hintergründe aus der Wipperfürther Kommunalpolitik.',
+        'Wirtschaft': 'Unternehmen, Arbeitsplätze und wirtschaftliche Entwicklungen vor Ort.',
+        'Veranstaltungen': 'Feste, Märkte, Kultur und Termine – das ist los in Wipperfürth.',
+        'Sport': 'Vereine, Wettkämpfe und Erfolge – die Wipperfürther Sportwelt im Blick.',
+        'Stadtgeschichte': 'Historische Orte, spannende Ereignisse und Geschichten aus vergangenen Zeiten.'
+        }
+    RUBRIK_BESCHREIBUNGEN.update({
+        'Wetter': 'Wetterentwicklungen, Prognosen und Warnungen.',
+        'Natur & Umwelt': 'Natur, Tierwelt, Klima und Umweltschutz.',
+        'Bildung & Schule': 'Schulen, Ausbildung und Bildungsthemen.',
+        'Vereine & Ehrenamt': 'Vereinsleben und freiwilliges Engagement.',
+        'Kultur': 'Kunst, Musik, Theater und kulturelles Leben.',
+        'Bergisches Land': 'Nachrichten und Geschichten aus der Region.',
+        'Panorama': 'Nachrichten und Geschichten über Wipperfürth hinaus.',
+        'Wissenschaft & Forschung': 'Wissenschaftliche Erkenntnisse und Forschung.',
+        'Digitales & Technik': 'Digitalisierung, Internet, KI und Technik.',
+        'Gesundheit': 'Medizin, Prävention und Gesundheitswissen.',
+        'Verbraucher & Finanzen': 'Verbraucherrechte, Geld und Finanzen.',
+        'Familie & Alltag': 'Familie, Erziehung und Alltagsthemen.',
+        'Haus & Garten': 'Wohnen, Haushalt und Gartenpflege.',
+        'Freizeit & Reisen': 'Freizeitideen, Reiseziele und Ausflüge.',
+        'Essen & Trinken': 'Ernährung, Lebensmittel und Genuss.',
+    })
+    for cat in CATEGORIES:
+        selected=[a for a in articles if cat in article_categories(a)]
+        sponsor_ads = select_ads(ads, 'Rubrikensponsor', today, category=cat)
+        sponsor_html = render_ad(sponsor_ads[0]) if sponsor_ads else ''
+        write(pathlib.Path('rubrik')/slug(cat)/'index.html',base(cat,'Nachrichten und Informationen aus der Rubrik '+cat,
+listing(
+    cat,
+    RUBRIK_BESCHREIBUNGEN.get(cat, 'Nachrichten aus Wipperfürth.'),
+    selected,
+    premium_ad=sponsor_html
+)
+,active=cat,canonical='/rubrik/'+slug(cat)+'/'))
+    for a in articles:
+        article=f'''<main class="wrap layout"><article class="article">{category_badges(a)}<h1>{esc(a['title'])}</h1><div class="meta">Veröffentlicht am {prettydate(a.get('date',''))}</div><p class="article-lead">{esc(a.get('summary',''))}</p>
+{cover(a, show_credit=True)}
+<div class="article-content">{md(a.get('body',''))}</div>{source_notice(a)}{ai_notice(a)}{share_buttons(a)}<p><a class="button" href="/">← Zurück zur Startseite</a></p></article>{sidebar()}</main>'''
+        
+        article = article + news_article_jsonld(a)
+        social_preview = create_social_preview(a)
+
+        write(
+            pathlib.Path('artikel') / a['slug'] / 'index.html',
+            base(
+                a['title'],
+                a.get('summary', ''),
+                article,
+                active=article_categories(a)[0],
+                canonical='/artikel/' + a['slug'] + '/',
+                article=True,
+                image=social_preview
+            )
+        )
+    
+    for company in companies:
+        company_title = esc(company.get('title', ''))
+        company_name = esc(company.get('company', ''))
+        company_category = esc(company.get('category', ''))
+        company_summary = esc(company.get('summary', ''))
+        company_body = md(company.get('body', ''))
+
+        company_image = company.get('cover') or ''
+        company_image_html = ''
+
+        if (
+            isinstance(company_image, str)
+            and company_image.startswith('/uploads/')
+            and '..' not in company_image
+        ):
+            image_alt = esc(
+                company.get('image_alt') or company.get('title', '')
+            )
+            image_credit = esc(company.get('image_credit') or '')
+
+            company_image_html = (
+                '<figure class="article-figure">'
+                '<img class="company-detail-image" loading="lazy" src="'
+                + esc(company_image)
+                + '" alt="' + image_alt + '">'
+                + (
+                    '<figcaption class="image-credit">Foto: '
+                    + image_credit + '</figcaption>'
+                    if image_credit else ''
+                )
+                + '</figure>'
+            )
+
+        company_url = safe_ad_url(company.get('website'))
+        company_link = ''
+
+        if company_url:
+            company_link = (
+                '<p><a class="button" href="' + esc(company_url)
+                + '" target="_blank" rel="sponsored noopener noreferrer">'
+                'Unternehmenswebsite besuchen</a></p>'
+            )
+
+        company_html = (
+            '<main class="wrap layout">'
+            '<article class="article company-detail">'
+            '<div class="pill">Anzeige · Unternehmensvorstellung</div>'
+            '<h1>' + company_title + '</h1>'
+            '<p class="article-lead">' + company_summary + '</p>'
+            + company_image_html
+            + '<div class="article-content">'
+            + company_body
+            + company_link
+            + '</div></article>'
+            + sidebar()
+            + '</main>'
+        )
+
+        write(
+            pathlib.Path('unternehmen') / company['slug'] / 'index.html',
+            base(
+                company.get('title', ''),
+                company.get('summary', ''),
+                company_html,
+                canonical='/unternehmen/' + company['slug'] + '/'
+            )
+        )
+    # Öffentliche Informationsseite über Wipperfürth aktuell
+    ueber_uns_html = '''
+    <main class="legal">
+      <h1>Über Wipperfürth aktuell</h1>
+
+      <p>
+        <strong>Lokal. Unabhängig. Informiert.</strong>
+      </p>
+
+      <p>
+        Wipperfürth aktuell ist ein unabhängiges, nichtamtliches
+        Nachrichtenportal für Wipperfürth und die Umgebung.
+        Unser Ziel ist es, über aktuelle Ereignisse,
+        Entwicklungen und Themen zu informieren, die für
+        die Menschen vor Ort von Bedeutung sind.
+      </p>
+
+      <h2>Unsere Themen</h2>
+
+      <p>
+        Wir berichten unter anderem über Stadtleben,
+        Kommunalpolitik, Verkehr, Wirtschaft,
+        Veranstaltungen, Sport, Vereine und Stadtgeschichte.
+        Auch Meldungen von Polizei und Rettungsdiensten
+        gehören zu unserem Nachrichtenangebot.
+      </p>
+
+      <h2>Quellen und redaktionelle Arbeit</h2>
+
+      <p>
+        Unsere Beiträge entstehen auf Grundlage
+        unterschiedlicher Informationsquellen.
+        Dazu können insbesondere Mitteilungen von Behörden,
+        öffentlichen Einrichtungen, Vereinen,
+        Unternehmen und Veranstaltern sowie öffentlich
+        zugängliche Dokumente gehören.
+      </p>
+
+      <p>
+        Wir legen Wert auf eine nachvollziehbare
+        Quellenbasis und eine eigenständige journalistische
+        Darstellung. Soweit Quellen in Beiträgen angegeben
+        werden, können Leser die Herkunft der Informationen
+        nachvollziehen.
+      </p>
+
+      <p>
+        Trotz sorgfältiger Arbeit können Fehler auftreten.
+        Hinweise auf mögliche Unrichtigkeiten nehmen
+        wir entgegen und prüfen sie.
+      </p>
+
+      <h2>Umgang mit künstlicher Intelligenz</h2>
+
+      <p>
+        Bei der Erstellung von Inhalten können Werkzeuge
+        der künstlichen Intelligenz eingesetzt werden.
+        Der jeweilige KI-Einsatz wird, soweit vorgesehen,
+        direkt am betreffenden Beitrag kenntlich gemacht.
+        Dabei unterscheiden wir zwischen KI-unterstützten
+        und KI-generierten Inhalten sowie dem angegebenen
+        Stand der redaktionellen Prüfung.
+      </p>
+
+      <p>
+        KI-generierte Symbolbilder werden als solche
+        gekennzeichnet.
+      </p>
+
+      <h2>Werbung und redaktionelle Inhalte</h2>
+
+      <p>
+        Zur Finanzierung unseres Nachrichtenangebots
+        bieten wir Werbemöglichkeiten für Unternehmen an.
+        Bezahlte Unternehmensvorstellungen und sonstige
+        Werbeinhalte werden als Anzeige gekennzeichnet.
+        Sie sollen für Leser eindeutig von der
+        redaktionellen Berichterstattung unterscheidbar sein.
+      </p>
+
+      <h2>Hinweise, Fragen und Korrekturen</h2>
+
+      <p>
+        Sie haben einen Hinweis auf ein wichtiges Ereignis,
+        möchten auf einen möglichen Fehler aufmerksam machen
+        oder eine Veranstaltung mitteilen?
+      </p>
+
+      <p>
+        Schreiben Sie uns gerne an
+        <a href="mailto:info@wipp-aktuell.de">
+          info@wipp-aktuell.de
+        </a>.
+      </p>
+
+      <h2>Verantwortung und Kontakt</h2>
+
+      <p>
+        Angaben zum Betreiber und zur redaktionell
+        verantwortlichen Person finden Sie in unserem
+        <a href="/impressum/">Impressum</a>.
+        Informationen zum Umgang mit personenbezogenen Daten
+        enthält unsere
+        <a href="/datenschutz/">Datenschutzerklärung</a>.
+      </p>
+    </main>
+    '''
+
+    write(
+        pathlib.Path('ueber-uns') / 'index.html',
+        base(
+            'Über uns',
+            'Informationen über Wipperfürth aktuell, '
+            'unsere Themen, Quellen und redaktionellen Grundsätze.',
+            ueber_uns_html,
+            canonical='/ueber-uns/'
+        )
+    )
+    write(pathlib.Path('redaktion')/'index.html',base('Redaktion','Geschützter Redaktionszugang', '''<main class="legal"><h1>Redaktionsbereich</h1><p>Beiträge werden über Pages CMS geschrieben, bearbeitet und veröffentlicht. Der Login erfolgt sicher mit deinem GitHub-Konto.</p><p><a class="button" href="https://app.pagescms.org/" rel="noopener noreferrer" target="_blank">Zum Redaktionsbereich ↗</a></p><p><strong>Hinweis:</strong> Der Redaktionsbereich liegt bei Pages CMS und nicht auf dieser Website. Nur berechtigte GitHub-Konten können Inhalte bearbeiten.</p></main>''',canonical='/redaktion/'))
+    
+    company_cards = []
+
+    for company in companies:
+        title = esc(company.get('title', ''))
+        name = esc(company.get('company', ''))
+        category = esc(company.get('category', ''))
+        summary = esc(company.get('summary', ''))
+        url = '/unternehmen/' + company['slug'] + '/'
+
+        image_html = ''
+        image = company.get('cover') or ''
+
+        if (
+            isinstance(image, str)
+            and image.startswith('/uploads/')
+            and '..' not in image
+        ):
+            image_html = (
+                '<img loading="lazy" src="' + esc(image)
+                + '" alt="' + esc(company.get('image_alt') or title)
+                + '">'
+            )
+
+        company_cards.append(
+            '<a class="company-card" href="' + esc(url) + '">'
+            '<div class="company-card-label">Anzeige</div>'
+            + image_html
+            + '<div class="company-card-content">'
+            + '<small>' + category + '</small>'
+            + '<h2>' + title + '</h2>'
+            + '<strong>' + name + '</strong>'
+            + '<p>' + summary + '</p>'
+            + '</div></a>'
+        )
+
+    company_overview = (
+        '<div class="hero hero-unternehmen"><div class="wrap">'
+        '<div class="eyebrow">Wipperfürth aktuell</div>'
+        '<h1>Unternehmen</h1>'
+        '<p>Lokale Betriebe entdecken – ihre Angebote, Ideen und Geschichten kennenlernen.</p>'
+        '</div></div>'
+        '<main class="wrap">'
+        '<section class="company-overview">'
+        '<p class="article-lead">'
+
+        'Bezahlte Unternehmensvorstellungen aus Wipperfürth '
+        'und Umgebung. Alle Einträge sind Werbung.'
+        '</p>'
+        '<div class="company-grid">'
+        + (
+            ''.join(company_cards)
+            if company_cards
+            else '<p>Derzeit sind keine Unternehmensvorstellungen veröffentlicht.</p>'
+        )
+        + '</div></section></main>'
+    )
+
+    write(
+        pathlib.Path('unternehmen') / 'index.html',
+        base(
+            'Unternehmen aus Wipperfürth',
+            'Bezahlte Unternehmensvorstellungen aus Wipperfürth.',
+            company_overview,
+            canonical='/unternehmen/'
+        )
+    )
+
+
+    
+    werbung_html = '''
+    <div class="hero hero-werbung">
+      <div class="wrap">
+        <div class="eyebrow">Wipperfürth aktuell</div>
+        <h1>Werbung schalten</h1>
+        <p>Lokal sichtbar werden – mit Werbung, die Wipperfürth erreicht.</p>
+      </div>
+    </div>
+    <main class="wrap">
+      <section class="company-overview">
+
+        <p class="article-lead">
+          Präsentieren Sie Ihr Unternehmen auf unserem lokalen
+          Nachrichtenportal. Wir bieten Werbemöglichkeiten für
+          Gastronomie, Einzelhandel, Handwerk, Dienstleister
+          und weitere Unternehmen aus Wipperfürth und Umgebung.
+        </p>
+
+<!-- Illustration der Werbeplaetze -->
+<div class="werbung-illustration">
+  <div class="werbung-illustration-text">
+    <span class="werbung-illustration-label">
+      IHRE WERBUNG. UNSERE REGION.
+    </span>
+    <h2>Ihre Marke im Mittelpunkt.</h2>
+    <p>
+      Ob aufmerksamkeitsstarker Banner, Werbung
+      innerhalb unserer Nachrichten oder Präsenz
+      in der Seitenleiste: Wir bieten Ihrem
+      Unternehmen verschiedene Möglichkeiten,
+      Menschen in Wipperfürth und Umgebung zu erreichen.
+    </p>
+  </div>
+
+  <div class="werbung-mockup" aria-label="Schematische Darstellung der Werbeplätze auf der Website">
+    <div class="werbung-mockup-top">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="werbung-mockup-brand">Wipperfürth aktuell.</div>
+
+    <div class="werbung-mockup-premium">
+      PREMIUM-BANNER
+    </div>
+    
+    <div class="werbung-mockup-rubrik">
+      RUBRIKENSPONSORING
+    </div>
+
+    <div class="werbung-mockup-columns">
+      <div class="werbung-mockup-main">
+        <div class="werbung-mockup-news"></div>
+        <div class="werbung-mockup-standard">STANDARD-ANZEIGE</div>
+        <div class="werbung-mockup-news"></div>
+      </div>
+      <div class="werbung-mockup-side">
+        SIDEBAR
+      </div>
+    </div>
+
+    <div class="werbung-mockup-footer">
+      FOOTER-BANNER
+    </div>
+  </div>
+</div>
+
+<!-- Werbeplaetze auf der Website -->
+<section class="werbung-gruppe">
+  <h2>Werbeplätze auf unserer Website</h2>
+
+  <div class="company-grid">
+
+    <a class="company-card"
+       href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%3A%20Premium-Banner">
+      <div class="company-card-content">
+        <h2>Premium-Banner</h2>
+        <p>Prominente Platzierung auf unserer Startseite,
+        oberhalb der neuesten Nachrichten.</p>
+      </div>
+    </a>
+
+    <a class="company-card"
+       href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%3A%20Standard-Anzeigen">
+      <div class="company-card-content">
+        <h2>Standard-Anzeigen</h2>
+        <p>Ihre Werbung zwischen den Nachrichten
+        auf unserer Startseite.</p>
+      </div>
+    </a>
+
+    <a class="company-card"
+       href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%3A%20Rubrikensponsoring">
+      <div class="company-card-content">
+        <h2>Rubrikensponsoring</h2>
+        <p>Werbung in einem passenden Themenbereich,
+        beispielsweise Verkehr, Sport oder Wirtschaft.</p>
+      </div>
+    </a>
+
+    <a class="company-card"
+       href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%3A%20Sidebar-Werbung">
+      <div class="company-card-content">
+        <h2>Sidebar-Werbung</h2>
+        <p>Drei attraktive Werbeplätze in der rechten
+        Seitenleiste auf der Startseite, in den Rubriken
+        und auf Artikelseiten.</p>
+      </div>
+    </a>
+
+    <a class="company-card"
+       href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%3A%20Footer-Banner">
+      <div class="company-card-content">
+        <h2>Footer-Banner</h2>
+        <p>Großflächige Werbung unterhalb der Nachrichten
+        und oberhalb der Fußzeile – auf der Startseite,
+        in den Rubriken und auf Artikelseiten.</p>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- Weitere Werbemoeglichkeiten -->
+<section class="werbung-gruppe">
+  <h2>Weitere Werbemöglichkeiten</h2>
+
+  <div class="company-grid">
+
+    <a class="company-card"
+       href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%3A%20Unternehmensvorstellungen">
+      <div class="company-card-content">
+        <h2>Unternehmensvorstellungen</h2>
+        <p>Ein eigener, als Anzeige gekennzeichneter
+        Beitrag über Ihr Unternehmen und seine Angebote.</p>
+      </div>
+    </a>
+
+    <a class="company-card"
+       href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%3A%20Instagram%20und%20Website">
+      <div class="company-card-content">
+        <h2>Instagram &amp; Website</h2>
+        <p>Fragen Sie nach einem individuellen Kombiangebot
+        mit unserem Instagram-Kanal @wipp_aktuell.</p>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+        <section class="sidebar-box" style="margin-top:32px">
+          <h2>Jetzt Werbeanfrage stellen</h2>
+          <p>
+            Sie möchten Ihr Unternehmen bei Wipperfürth aktuell
+            präsentieren? Wir erstellen Ihnen gerne ein
+            individuelles Angebot.
+          </p>
+          <p>
+            <a class="button"
+               href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%20Wipperfuerth%20aktuell">
+              Werbeanfrage per E-Mail senden
+            </a>
+          </p>
+          <p>
+            E-Mail: <strong>info@wipp-aktuell.de</strong>
+          </p>
+
+<div style="
+  margin-top:25px;
+  padding-top:24px;
+  border-top:1px solid #dde5ec;
+">
+
+<h3 style="
+  margin:0 0 10px;
+  color:#09243d;
+  font-family:Montserrat,Arial,sans-serif;
+  font-size:25px;
+  font-weight:800;
+  line-height:1.3;
+">
+  Unser Werbeportfolio
+</h3>
+
+
+  <p style="
+    margin:0 0 18px;
+    color:#536779;
+    font-size:14px;
+    line-height:1.7;
+  ">
+    Entdecken Sie alle Werbemöglichkeiten,
+    Platzierungen und technischen Anforderungen
+    in unserer übersichtlichen PDF-Broschüre.
+  </p>
+
+  <a class="button"
+     href="/downloads/werbeportfolio-wipperfuerth-aktuell.pdf"
+     download="werbeportfolio-wipperfuerth-aktuell.pdf">
+    Werbeportfolio als PDF herunterladen &#8595;
+  </a>
+
+  <p style="
+    margin:12px 0 0;
+    color:#627487;
+    font-size:12px;
+  ">
+    Kostenloser Download | Preise auf Anfrage
+  </p>
+</div>
+
+        </section>
+      </section>
+    </main>
+    '''
+
+    write(
+        pathlib.Path('werbung') / 'index.html',
+        base(
+            'Werbung schalten',
+            'Werbemöglichkeiten für Unternehmen aus Wipperfürth.',
+            werbung_html,
+            canonical='/werbung/'
+        )
+    )
+
+    # Kontaktseite
+    kontakt_html = '''
+    <main class="legal">
+      <h1>Kontakt zu Wipperfürth aktuell</h1>
+      <p>
+        Sie haben eine Frage, einen Nachrichtenhinweis
+        oder ein anderes Anliegen? Schreiben Sie uns
+        gerne über das Kontaktformular.
+      </p>
+
+      <form class="contact-form"
+            action="/api/kontakt"
+            method="post"
+            accept-charset="UTF-8">
+
+        <label for="kontakt-name">Name (optional)</label>
+        <input id="kontakt-name" name="name"
+               type="text" maxlength="120"
+               autocomplete="name">
+
+        <label for="kontakt-email">E-Mail-Adresse *</label>
+        <input id="kontakt-email" name="email"
+               type="email" maxlength="254"
+               autocomplete="email" required>
+
+        <label for="kontakt-betreff">Betreff *</label>
+        <input id="kontakt-betreff" name="betreff"
+               type="text" maxlength="140" required>
+
+        <label for="kontakt-nachricht">Nachricht *</label>
+        <textarea id="kontakt-nachricht"
+                  name="nachricht"
+                  rows="7"
+                  minlength="10"
+                  maxlength="8000"
+                  required></textarea>
+
+        <div hidden aria-hidden="true">
+          <label for="kontakt-website">Website</label>
+          <input id="kontakt-website"
+                 type="text" name="website"
+                 tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="cf-turnstile"
+             data-sitekey="0x4AAAAAAF8ypEWQlgRSg-9F">
+        </div>
+
+        <p class="contact-privacy">
+          Ihre Angaben werden zur Bearbeitung Ihrer
+          Anfrage verarbeitet. Informationen hierzu
+          finden Sie in unserer
+          <a href="/datenschutz/#kontaktformular">
+            Datenschutzerklärung
+          </a>.
+        </p>
+
+        <button type="submit" class="button">
+          Nachricht senden
+        </button>
+      </form>
+
+      <p>
+        Alternativ erreichen Sie uns unter
+        <a href="mailto:info@wipp-aktuell.de">info@wipp-aktuell.de</a>.
+      </p>
+    </main>
+
+    <script
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+      async defer></script>
+    '''
+
+    write(
+        pathlib.Path('kontakt') / 'index.html',
+        base(
+            'Kontakt',
+            'Kontaktformular von Wipperfürth aktuell',
+            kontakt_html,
+            canonical='/kontakt/'
+        )
+    )
+
+    # Bestaetigungsseite nach erfolgreichem Versand
+    kontakt_success_html = '''
+    <main class="legal">
+      <h1>Vielen Dank für Ihre Nachricht!</h1>
+      <p>
+        Ihre Nachricht wurde zur Übermittlung
+        angenommen.
+      </p>
+      <p>
+        <a href="/">Zurück zur Startseite</a>
+      </p>
+    </main>
+    '''
+
+    write(
+        pathlib.Path('kontakt') / 'gesendet' / 'index.html',
+        base(
+            'Nachricht gesendet',
+            'Bestätigung der Kontaktanfrage',
+            kontakt_success_html,
+            canonical='/kontakt/gesendet/'
+        )
+    )
+
+
+
+    impressum_html = '''
+    <main class="legal">
+      <h1>Impressum</h1>
+
+      <h2>Angaben gemäß § 5 DDG</h2>
+      <p style="line-height:1.4; margin:0 0 12px 0;">
+        Unternehmensberatung Andres<br>
+        Inhaber: Christian Andres<br>
+        Einzelunternehmen<br>
+        Neusser Str. 478<br>
+        50733 Köln<br>
+        Deutschland
+      </p>
+
+      <h2>Kontakt</h2>
+      <p style="line-height:1.4; margin:0 0 12px 0;">
+        E-Mail:
+        <a href="mailto:info@wipp-aktuell.de">
+          info@wipp-aktuell.de
+        </a>
+      </p>
+            <p>
+        Sie können uns auch über unser
+        <a href="/kontakt/">Kontaktformular</a>
+        eine Nachricht senden.
+      </p>
+      <h2>Geltungsbereich des Impressums</h2>
+      <p>
+        Dieses Impressum gilt für die Webseite
+        <a href="https://wipp-aktuell.de/">wipp-aktuell.de</a>
+        sowie für den zugehörigen Instagram-Auftritt
+        <a href="https://www.instagram.com/wipp_aktuell/" target="_blank" rel="noopener noreferrer">Wipperfürth aktuell (@wipp_aktuell)</a>.
+      </p>
+      <p>
+        Für beide Angebote gelten die hier aufgeführten
+        Angaben zum Diensteanbieter und zur
+        redaktionellen Verantwortlichkeit.
+      </p>
+      <p>
+        Informationen zur Verarbeitung personenbezogener
+        Daten auf unserer Webseite und unserem
+        Instagram-Auftritt finden Sie in unserer
+        <a href="/datenschutz/#instagram">Datenschutzerklärung,
+        insbesondere im Abschnitt zu Instagram</a>.
+      </p>
+      <h2>Redaktionell verantwortlich gemäß § 18 Abs. 2 MStV</h2>
+      <p style="line-height:1.4; margin:0 0 12px 0;">
+        Christian Andres<br>
+        Neusser Str. 478<br>
+        50733 Köln<br>
+        Deutschland
+      </p>
+
+      <h2>Verbraucherstreitbeilegung</h2>
+      <p style="line-height:1.4; margin:0 0 12px 0;">
+        Wir sind weder verpflichtet noch bereit,
+        an Streitbeilegungsverfahren vor einer
+        Verbraucherschlichtungsstelle teilzunehmen.
+      </p>
+    </main>
+    '''
+
+    write(
+        pathlib.Path('impressum') / 'index.html',
+        base(
+            'Impressum',
+            'Impressum von Wipperfürth aktuell',
+            impressum_html,
+            canonical='/impressum/'
+        )
+    )
+
+    
+    datenschutz_html = (ROOT / 'datenschutz.html').read_text(encoding='utf-8')
+    write(
+        pathlib.Path('datenschutz') / 'index.html',
+        base(
+            'Datenschutz',
+            'Datenschutzerklärung von Wipperfürth aktuell',
+            datenschutz_html,
+            canonical='/datenschutz/'
+        )
+    )
+
+    write(pathlib.Path('robots.txt'),'User-agent: *\nAllow: /\nSitemap: https://wipp-aktuell.de/sitemap.xml\n')
+
+    links = (
+        ['/', '/ueber-uns/', '/kontakt/', '/impressum/', '/datenschutz/', '/unternehmen/', '/werbung/']
+        + [f'/rubrik/{slug(c)}/' for c in CATEGORIES]
+        + [f'/artikel/{a["slug"]}/' for a in articles]
+    )
+
+    write(pathlib.Path('sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://wipp-aktuell.de{esc(p)}</loc></url>' for p in links)+'</urlset>')
+    write(pathlib.Path('news-sitemap.xml'), create_news_sitemap(articles))
+    print(f'Built {len(articles)} posts, {len(links)} URLs in {DIST}')
+if __name__=='__main__':main()
