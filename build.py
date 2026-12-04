@@ -1934,6 +1934,80 @@ def create_social_preview(article):
         return cover
 
 
+def prepare_article_images(articles):
+    from concurrent.futures import ThreadPoolExecutor
+    from time import perf_counter
+    import hashlib
+
+    start = perf_counter()
+    groups = {}
+    seen = set()
+
+    for article in articles:
+        image_path = article.get('cover') or ''
+
+        if not isinstance(image_path, str):
+            continue
+
+        if not image_path.startswith('/uploads/'):
+            continue
+
+        if '..' in image_path or '\\' in image_path:
+            continue
+
+        if image_path in seen:
+            continue
+
+        seen.add(image_path)
+
+        source = ROOT / 'public' / image_path.lstrip('/')
+
+        if not source.is_file():
+            continue
+
+        try:
+            image_hash = hashlib.sha256(
+                source.read_bytes()
+            ).hexdigest()
+        except OSError:
+            continue
+
+        groups.setdefault(image_hash, []).append(image_path)
+
+    def prepare_group(paths):
+        for image_path in paths:
+            create_responsive_previews(image_path)
+            create_google_article_images({
+                'cover': image_path
+            })
+
+    print(
+        'Parallele Bildverarbeitung gestartet:',
+        len(seen),
+        'Bildpfade',
+        flush=True
+    )
+
+    try:
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            list(executor.map(
+                prepare_group,
+                groups.values()
+            ))
+    except Exception as error:
+        print(
+            'Parallele Bildverarbeitung:',
+            error
+        )
+
+    print(
+        'Parallele Bildverarbeitung abgeschlossen:',
+        round(perf_counter() - start, 2),
+        'Sekunden',
+        flush=True
+    )
+
+
 
 def main():
     if DIST.exists():shutil.rmtree(DIST)
@@ -1955,6 +2029,10 @@ def main():
         if data['slug'] in used:raise ValueError('Duplicate article slug: '+data['slug'])
         used.add(data['slug']);articles.append(data)
     articles.sort(key=lambda a:(str(a.get('date','')),a['slug']),reverse=True)
+
+    prepare_article_images(articles)
+
+
     ads = []
     BREAKING_ARTICLES.clear()
     BREAKING_ARTICLES.extend(
