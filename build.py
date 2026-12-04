@@ -2054,8 +2054,7 @@ def main():
         used.add(data['slug']);articles.append(data)
     articles.sort(key=lambda a:(str(a.get('date','')),a['slug']),reverse=True)
 
-    prepare_article_images(articles)
-
+    prepare_article_images_uncached(articles)
 
     ads = []
     BREAKING_ARTICLES.clear()
