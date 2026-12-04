@@ -1934,7 +1934,7 @@ def create_social_preview(article):
         return cover
 
 
-def prepare_article_images(articles):
+def prepare_article_images_uncached(articles):
     from concurrent.futures import ThreadPoolExecutor
     from time import perf_counter
     import hashlib
@@ -2006,6 +2006,30 @@ def prepare_article_images(articles):
         'Sekunden',
         flush=True
     )
+
+
+def prepare_article_images(articles):
+    try:
+        from image_build_cache import prepare_cached_article_images
+
+        prepare_cached_article_images(
+            articles,
+            ROOT,
+            DIST,
+            create_responsive_previews,
+            create_google_article_images,
+            PREVIEW_CACHE,
+            GOOGLE_IMAGE_CACHE
+        )
+
+    except Exception as error:
+        print(
+            'Bildcache nicht verfuegbar:',
+            error,
+            flush=True
+        )
+
+        prepare_article_images_uncached(articles)
 
 
 
