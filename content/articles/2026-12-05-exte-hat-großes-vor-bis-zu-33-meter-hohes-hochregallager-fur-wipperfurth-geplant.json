@@ -12,5 +12,16 @@
   "ai_usage": "KI-generiert, redaktionell geprüft",
   "show_on_home": true,
   "published": false,
-  "breaking": false
+  "breaking": false,
+  "sources": [
+    "Hansestadt Wipperfürth, Beschlussvorlage V/2026/390: Flächennutzungsplan, 18. Änderung Gewerbe Biesenbach, öffentliche Sitzungsunterlagen vom 02.12.2026, Seiten 18–22",
+    "Hansestadt Wipperfürth, Beschlussvorlage V/2026/391: Bebauungsplan Nr. 100 Gewerbegebiet Biesenbach, 1. Änderung, öffentliche Sitzungsunterlagen vom 02.12.2026, Seiten 23–26",
+    "EXTE GmbH, Antrag auf Änderung des Bebauungsplans und des Flächennutzungsplans vom 12.11.2026, Anlage zu den Beschlussvorlagen.",
+    "Öffentliche Sitzung des Ausschusses für Klima, Umwelt und Stadtentwicklung vom 02.12.2026, Unternehmenspräsentation und Beratungsverlauf zu TOP 1.4.2 und 1.4.3.",
+    "EXTE GmbH, Unternehmensgeschichte und Standorte: https://fensterzubehoer.exte.de/unternehmen",
+    "EXTE GmbH, Unternehmenswebsite: https://www.exte.de/ ",
+    "EXTE GmbH, Impressum: https://www.exte.de/impressum.html",
+    "Baugesetzbuch, § 3 – Beteiligung der Öffentlichkeit: https://www.gesetze-im-internet.de/bbaug/__3.html",
+    "Baugesetzbuch, § 8 – Zweck des Bebauungsplans: https://www.gesetze-im-internet.de/bbaug/__8.html"
+  ]
 }
