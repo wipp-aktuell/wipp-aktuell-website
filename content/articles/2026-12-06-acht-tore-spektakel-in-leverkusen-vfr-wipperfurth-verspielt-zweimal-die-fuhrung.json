@@ -12,5 +12,9 @@
   "ai_usage": "KI-generiert, redaktionell geprüft",
   "show_on_home": true,
   "published": true,
-  "breaking": false
+  "breaking": false,
+  "sources": [
+    "FUSSBALL.DE – Bezirksliga Mittelrhein, Staffel 1: Tabelle und Spielplan 2026/27: https://www.fussball.de/spieltag/bezirksliga-staffel-1-bezirk-mittelrhein-bezirksliga-herren-saison2627-mittelrhein/-/spieldatum/2027-05-02/staffel/031CO3N6CG00000IVS5489BUVUR5FS5A-G",
+    "FUSSBALL.DE – VfR Wipperfürth: Mannschaftsübersicht und Saisonstatistik 2026/27: https://www.fussball.de/mannschaft/vfr-wipperfuerth-vfr-wipperfuerth-1914-ev-mittelrhein/-/saison/2627/team-id/011MIE8FLO000000VTVG0001VTR8C1K7"
+  ]
 }
