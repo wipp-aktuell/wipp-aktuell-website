@@ -2922,23 +2922,46 @@ listing(
         eine Nachricht senden.
       </p>
       <h2>Geltungsbereich des Impressums</h2>
+
       <p>
         Dieses Impressum gilt für die Webseite
         <a href="https://wipp-aktuell.de/">wipp-aktuell.de</a>
-        sowie für den zugehörigen Instagram-Auftritt
-        <a href="https://www.instagram.com/wipp_aktuell/" target="_blank" rel="noopener noreferrer">Wipperfürth aktuell (@wipp_aktuell)</a>.
+        sowie für die zugehörigen offiziellen
+        Social-Media-Auftritte von Wipperfürth aktuell:
       </p>
+
+      <ul>
+        <li>
+          Instagram:
+          <a href="https://www.instagram.com/wipp_aktuell/"
+             target="_blank" rel="noopener noreferrer">
+            @wipp_aktuell
+          </a>
+        </li>
+        <li>
+          Facebook:
+          <a href="https://www.facebook.com/wippaktuell"
+             target="_blank" rel="noopener noreferrer">
+            Wipperfürth aktuell
+          </a>
+        </li>
+      </ul>
+
       <p>
-        Für beide Angebote gelten die hier aufgeführten
-        Angaben zum Diensteanbieter und zur
-        redaktionellen Verantwortlichkeit.
+        Für alle genannten Angebote gelten die hier
+        aufgeführten Angaben zum Diensteanbieter
+        und zur redaktionellen Verantwortlichkeit.
       </p>
+
       <p>
         Informationen zur Verarbeitung personenbezogener
-        Daten auf unserer Webseite und unserem
-        Instagram-Auftritt finden Sie in unserer
-        <a href="/datenschutz/#instagram">Datenschutzerklärung,
-        insbesondere im Abschnitt zu Instagram</a>.
+        Daten auf unserer Webseite und unseren
+        Social-Media-Auftritten finden Sie in unserer
+        <a href="/datenschutz/">Datenschutzerklärung</a>,
+        insbesondere im
+        <a href="/datenschutz/#social-media">
+          Abschnitt zu Facebook und Instagram
+        </a>.
       </p>
       <h2>Redaktionell verantwortlich gemäß § 18 Abs. 2 MStV</h2>
       <p style="line-height:1.4; margin:0 0 12px 0;">
