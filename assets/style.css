@@ -2988,3 +2988,71 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
         font-size: 20px;
     }
 }
+/* ==========================================
+   Social Media: Instagram und Facebook
+   ========================================== */
+
+/* Obere Leiste: Social-Media-Links */
+.topline .topline-social {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.topline .topline-social a {
+  color: inherit;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.topline .topline-social a:hover {
+  color: #ffffff;
+}
+
+/* Sidebar: gemeinsamer Social-Media-Kasten */
+.social-media-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.social-media-box .social-media-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+  box-sizing: border-box;
+}
+
+.social-media-box .social-media-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+
+/* Kompaktere obere Leiste auf Tablets */
+@media (min-width: 621px) and (max-width: 900px) {
+  .topline .topline-social {
+    gap: 12px;
+  }
+
+  .topline .wrap > span {
+    min-width: 0;
+  }
+}
+
+/* Smartphone: bisheriges Header-Layout erhalten */
+@media (max-width: 620px) {
+  .topline .topline-social {
+    display: none;
+  }
+
+  .social-media-box .social-media-button {
+    min-height: 44px;
+  }
+}
