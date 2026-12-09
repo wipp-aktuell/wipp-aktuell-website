@@ -481,7 +481,8 @@ def news_article_jsonld(article):
                 )
             },
             'sameAs': [
-                'https://www.instagram.com/wipp_aktuell/'
+                'https://www.instagram.com/wipp_aktuell/',
+                'https://www.facebook.com/wippaktuell'
             ]
         }
     }
@@ -841,8 +842,8 @@ def base(title,description,content,active='',canonical='',article=False,image=''
 <link rel="icon" type="image/jpeg" href="/assets/logo-wipp-aktuell.jpg?v=2">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title) if title == 'Wipperfürth aktuell' else esc(title) + ' | Wipperfürth aktuell'}</title><meta name="description" content="{esc(description)}">{canonical_tag}<meta name="theme-color" content="#09243d"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}"><meta property="og:type" content="{'article' if article else 'website'}">{social_tags}
-<link rel="stylesheet" href="/assets/style.css?v=20261130-5"><script src="/assets/share.js?v=1" defer></script>
-</head><body><a class="skip-link" href="#hauptinhalt">Direkt zum Inhalt springen</a><div class="topline"><div class="wrap"><span>Dein Nachrichtenportal für die älteste Stadt des Bergischen Landes</span><a href="https://www.instagram.com/wipp_aktuell/" target="_blank" rel="noopener noreferrer">Instagram: @wipp_aktuell ↗</a>{more_menu}</div></div>{breaking_news_bar()}<header class="masthead"><div class="wrap masthead-inner"><a href="/" aria-label="Wipperfürth aktuell Startseite">
+<link rel="stylesheet" href="/assets/style.css?v=20261209-1"><script src="/assets/share.js?v=1" defer></script>
+</head><body><a class="skip-link" href="#hauptinhalt">Direkt zum Inhalt springen</a><div class="topline"><div class="wrap"><span>Dein Nachrichtenportal für die älteste Stadt des Bergischen Landes</span><div class="topline-social"><a href="https://www.instagram.com/wipp_aktuell/" target="_blank" rel="noopener noreferrer">Instagram: @wipp_aktuell ↗</a><a href="https://www.facebook.com/wippaktuell" target="_blank" rel="noopener noreferrer">Facebook: @wippaktuell ↗</a></div>{more_menu}</div></div>{breaking_news_bar()}<header class="masthead"><div class="wrap masthead-inner"><a href="/" aria-label="Wipperfürth aktuell Startseite">
 <div class="brand-with-logo">
   <img class="site-logo" src="/assets/logo-wipp-aktuell.jpg" alt="Logo von Wipperfürth aktuell">
   <div class="brand-text">
@@ -853,7 +854,7 @@ def base(title,description,content,active='',canonical='',article=False,image=''
 </a><div class="weather-header"><span id="wipp-wetter" hidden aria-label="Wetter in Wipperfürth"></span></div></div></header>{info_ticker_bar()}<nav class="nav" aria-label="Rubriken"><div class="wrap nav-inner"><a href="/" class="{'active' if not active else ''}">
 Startseite</a>{nav}<a href="/unternehmen/" class="{'active' if canonical.startswith('/unternehmen/') else ''}">Unternehmen</a>
 <a href="/werbung/" class="{'active' if canonical == '/werbung/' else ''}">Werbung schalten</a>
-</div><p class="nav-swipe-hint">← Weitere Rubriken durch Wischen entdecken →</p></nav><div id="hauptinhalt" tabindex="-1"></div>{content}{footer_ad}<footer class="footer"><div class="wrap footer-inner"><div><h3>Wipperfürth aktuell.</h3><p>Lokale Nachrichten und Geschichten aus Wipperfürth. Unabhängiges, nichtamtliches Nachrichtenangebot.</p></div><div><a href="/ueber-uns/">Über uns</a><a href="/kontakt/">Kontakt</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a><a href="https://www.instagram.com/wipp_aktuell/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div></div></footer><script src="/assets/app.js?v=20261111-2
+</div><p class="nav-swipe-hint">← Weitere Rubriken durch Wischen entdecken →</p></nav><div id="hauptinhalt" tabindex="-1"></div>{content}{footer_ad}<footer class="footer"><div class="wrap footer-inner"><div><h3>Wipperfürth aktuell.</h3><p>Lokale Nachrichten und Geschichten aus Wipperfürth. Unabhängiges, nichtamtliches Nachrichtenangebot.</p></div><div><a href="/ueber-uns/">Über uns</a><a href="/kontakt/">Kontakt</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a><a href="https://www.instagram.com/wipp_aktuell/" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="https://www.facebook.com/wippaktuell" target="_blank" rel="noopener noreferrer">Facebook ↗</a></div></div></footer><script src="/assets/app.js?v=20261111-2
 
 
 
@@ -1506,26 +1507,50 @@ def sidebar():
     return f'''<aside class="sidebar">
     {event_calendar()}
     {SIDEBAR_AD_HTML['Sidebar-1']}
-    <section class="sidebox">
-      
-<h3 class="instagram-heading">
-  <img
-    src="/assets/instagram-glyph.svg"
-    alt=""
-    class="instagram-icon">
-  Auf Instagram
-</h3>
-
+    <section class="sidebox social-media-box">
+      <h3>Auf Social Media</h3>
 
       <p>Weitere Meldungen, Eindrücke und Beiträge findest du
-      auf unserem offiziellen Instagram-Profil.</p>
-      <a class="button"
-         target="_blank"
-         rel="noopener noreferrer"
-         href="https://www.instagram.com/wipp_aktuell/">
-        @wipp_aktuell öffnen ↗
-      </a>
+      auf unseren offiziellen Social-Media-Kanälen.</p>
 
+      <div class="social-media-buttons">
+
+        <a class="button social-media-button"
+           href="https://www.instagram.com/wipp_aktuell/"
+           target="_blank"
+           rel="noopener noreferrer">
+
+          <svg class="social-media-icon"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r="1"
+                    fill="currentColor" stroke="none"/>
+          </svg>
+
+          <span>Instagram öffnen ↗</span>
+        </a>
+
+        <a class="button social-media-button"
+           href="https://www.facebook.com/wippaktuell"
+           target="_blank"
+           rel="noopener noreferrer">
+
+          <svg class="social-media-icon"
+               viewBox="0 0 24 24"
+               fill="currentColor"
+               aria-hidden="true">
+            <path d="M14 21v-8h2.7l.4-3H14V8.1c0-.9.3-1.6 1.6-1.6H17V3.8c-.3 0-1.4-.1-2.6-.1C11.8 3.7 10 5.3 10 8v2H7.3v3H10v8z"/>
+          </svg>
+
+          <span>Facebook öffnen ↗</span>
+        </a>
+
+      </div>
     </section>
     {SIDEBAR_AD_HTML['Sidebar-2']}
 
