@@ -1317,7 +1317,10 @@ def card(a, related=False):
         + cover(a, related=related)
         + '<div class="story-body">'
         + (
-            '<span class="pill">' + esc(label) + '</span>'
+            '<div class="article-advertisement-label">Anzeige</div>'
+            '<div class="category-pills">'
+            '<span class="pill">Unternehmensvorstellung</span>'
+            '</div>'
             if is_company else category_badges(a)
         )
         + '<h3>' + esc(a['title']).replace(
@@ -2374,7 +2377,10 @@ listing(
         company_html = (
             '<main class="wrap layout">'
             '<article class="article company-detail">'
-            '<div class="pill">Anzeige · Unternehmensvorstellung</div>'
+            '<div class="article-advertisement-label">Anzeige</div>'
+            '<div class="category-pills">'
+            '<span class="pill">Unternehmensvorstellung</span>'
+            '</div>'
             '<h1>' + company_title + '</h1>'
             '<p class="article-lead">' + company_summary + '</p>'
             + company_image_html
