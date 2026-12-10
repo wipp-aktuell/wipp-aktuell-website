@@ -152,6 +152,11 @@ content:
             - "KI-unterstützt, redaktionell geprüft"
             - "KI-generiert, redaktionell geprüft"
             - "KI-generiert, ohne redaktionelle Prüfung"
+      - name: is_advertisement
+        label: Als Anzeige kennzeichnen
+        type: boolean
+        default: false
+        description: Kennzeichnet diesen Beitrag als Anzeige.
       - name: show_on_home
         label: Auf der Startseite anzeigen
         type: boolean
