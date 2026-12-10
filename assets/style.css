@@ -3056,3 +3056,47 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
     min-height: 44px;
   }
 }
+/* ==========================================
+   Anzeigenkennzeichnung bei Nachrichtenbeitraegen
+   ========================================== */
+
+.article-advertisement-label {
+  display: block;
+  width: fit-content;
+  margin: 0 0 10px;
+  padding: 4px 10px;
+  border: 1px solid #e5c5c9;
+  border-radius: 4px;
+  background: #fbecee;
+  color: #a12636;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Kennzeichnung auf Artikeldetailseiten */
+.article > .article-advertisement-label {
+  margin-bottom: 14px;
+  font-size: 12px;
+}
+
+/* Kennzeichnung bei verwandten Artikeln */
+.related-articles .article-advertisement-label {
+  margin-bottom: 6px;
+  padding: 3px 7px;
+  font-size: 10px;
+}
+
+/* Darstellung auf Smartphones */
+@media (max-width: 620px) {
+  .article-advertisement-label {
+    font-size: 11px;
+  }
+
+  .article > .article-advertisement-label {
+    font-size: 12px;
+  }
+}
