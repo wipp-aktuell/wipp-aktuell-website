@@ -83,6 +83,9 @@ def breaking_news_bar():
         url = '/artikel/' + article['slug'] + '/'
         title = esc(article.get('title', ''))
 
+        if article.get('is_advertisement') is True:
+            title = 'Anzeige: ' + title
+
         items.append(
             '<a class="breaking-news-link" href="'
             + esc(url) + '">'
@@ -249,7 +252,8 @@ def detect_article_modified(file, article):
             'image_credit',
             'sources',
             'source',
-            'ai_usage'
+            'ai_usage',
+            'is_advertisement'
         )
 
         return {
@@ -450,7 +454,11 @@ def news_article_jsonld(article):
 
     data = {
         '@context': 'https://schema.org',
-        '@type': 'NewsArticle',
+        '@type': (
+            'Article'
+            if article.get('is_advertisement') is True
+            else 'NewsArticle'
+        ),
         '@id': url + '#article',
         'url': url,
         'mainEntityOfPage': {
@@ -842,7 +850,7 @@ def base(title,description,content,active='',canonical='',article=False,image=''
 <link rel="icon" type="image/jpeg" href="/assets/logo-wipp-aktuell.jpg?v=2">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title) if title == 'Wipperfürth aktuell' else esc(title) + ' | Wipperfürth aktuell'}</title><meta name="description" content="{esc(description)}">{canonical_tag}<meta name="theme-color" content="#09243d"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}"><meta property="og:type" content="{'article' if article else 'website'}">{social_tags}
-<link rel="stylesheet" href="/assets/style.css?v=20261209-1"><script src="/assets/share.js?v=1" defer></script>
+<link rel="stylesheet" href="/assets/style.css?v=20261210-1"><script src="/assets/share.js?v=1" defer></script>
 </head><body><a class="skip-link" href="#hauptinhalt">Direkt zum Inhalt springen</a><div class="topline"><div class="wrap"><span>Dein Nachrichtenportal für die älteste Stadt des Bergischen Landes</span><div class="topline-social"><a href="https://www.instagram.com/wipp_aktuell/" target="_blank" rel="noopener noreferrer">Instagram: @wipp_aktuell ↗</a><a href="https://www.facebook.com/wippaktuell" target="_blank" rel="noopener noreferrer">Facebook: @wippaktuell ↗</a></div>{more_menu}</div></div>{breaking_news_bar()}<header class="masthead"><div class="wrap masthead-inner"><a href="/" aria-label="Wipperfürth aktuell Startseite">
 <div class="brand-with-logo">
   <img class="site-logo" src="/assets/logo-wipp-aktuell.jpg" alt="Logo von Wipperfürth aktuell">
@@ -1264,7 +1272,18 @@ def category_badges(a):
 
     text = ' · '.join(esc(category) for category in categories)
 
-    return '<div class="category-pills"><span class="pill">' + text + '</span></div>'
+    advertisement = (
+        '<div class="article-advertisement-label">Anzeige</div>'
+        if a.get('is_advertisement') is True
+        else ''
+    )
+
+    return (
+        advertisement
+        + '<div class="category-pills"><span class="pill">'
+        + text
+        + '</span></div>'
+    )
 
 
 def card(a, related=False):
@@ -1866,6 +1885,9 @@ def create_news_sitemap(articles):
     entries = []
 
     for article in articles:
+        if article.get('is_advertisement') is True:
+            continue
+
         raw_date = str(article.get('date') or '').strip()
         try:
             published = datetime.datetime.fromisoformat(
