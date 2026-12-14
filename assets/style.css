@@ -3100,28 +3100,3 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
     font-size: 12px;
   }
 }
-/* ==========================================
-   Wipperfuerth-Silhouette statt Beitragsanzahl
-   ========================================== */
-
-.section-heading .section-skyline {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
-.section-heading .section-skyline img {
-  display: block;
-  width: 220px;
-  max-width: 100%;
-  height: auto;
-}
-
-/* Darstellung auf Smartphones */
-@media (max-width: 620px) {
-  .section-heading .section-skyline img {
-    width: 130px;
-  }
-}
