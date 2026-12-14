@@ -1595,10 +1595,10 @@ def sidebar():
     
 <section class="hinweis-bildkachel">
   <a href="mailto:info@wipp-aktuell.de"
-     aria-label="Hinweis per E-Mail an Wipperfürth aktuell senden">
+     aria-label="Neuigkeiten per E-Mail an Wipperfürth aktuell senden">
     <img
-      src="/assets/hinweis-senden.png"
-      alt="Hinweis senden – lokale Nachrichten und Veranstaltungshinweise an info@wipp-aktuell.de"
+      src="/assets/hinweis-senden-neu.jpeg"
+      alt="Schickt uns eure Neuigkeiten – Wipperfürth aktuell"
       loading="lazy">
   </a>
 </section>
