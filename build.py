@@ -1875,12 +1875,7 @@ def listing(title,description,arr,home=False,premium_ad='',standard_ads=None):
 
     text = f'<div class="cards">{render_news_with_ads(arr, standard_ads)}</div>' if arr or standard_ads else '<div class="empty">In dieser Rubrik sind noch keine Artikel veröffentlicht.</div>' 
     return hero+premium_ad+f'''<main class="wrap layout"><section>
-<div class="section-heading">
-{'<h2>Neueste Beiträge</h2>' if home else ''}
-<div class="section-skyline">
-  <img src="/assets/wipperfuerth-skyline.webp" alt="Silhouette von Wipperfürth">
-</div>
-</div>
+{'<div class="section-heading"><h2>Neueste Beiträge</h2></div>' if home else ''}
 {text}
 </section>{sidebar()}</main>'''
 def create_news_sitemap(articles):
