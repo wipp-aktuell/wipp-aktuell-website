@@ -472,9 +472,9 @@ def news_article_jsonld(article):
         'articleSection': article_categories(article),
         'author': {
             '@type': 'Organization',
-            '@id': 'https://wipp-aktuell.de/#organization',
-            'name': 'Wipperfürth aktuell',
-            'url': 'https://wipp-aktuell.de/ueber-uns/'
+            '@id': 'https://wipp-aktuell.de/unsere-redaktion/#redaktion',
+            'name': 'Redaktion Wipperfürth aktuell',
+            'url': 'https://wipp-aktuell.de/unsere-redaktion/'
         },
         'publisher': {
             '@type': 'Organization',
@@ -494,7 +494,8 @@ def news_article_jsonld(article):
             ]
         }
     }
-
+    if article.get('is_advertisement') is True:
+        data.pop('author', None)
     published = publication_date_iso(
         article.get('date', '')
     )
@@ -561,6 +562,61 @@ def slug(s):
 def prettydate(d):
     try:return datetime.date.fromisoformat(str(d)[:10]).strftime('%d.%m.%Y')
     except: return esc(d)
+def article_publication_html(value):
+    published = publication_date_iso(value)
+
+    if not published:
+        return ''
+
+    if len(published) == 10:
+        display_date = prettydate(published)
+    else:
+        dt = datetime.datetime.fromisoformat(published)
+        dt = dt.astimezone(ZoneInfo('Europe/Berlin'))
+
+        display_date = (
+            dt.strftime('%d.%m.%Y')
+            + ' um '
+            + dt.strftime('%H:%M')
+            + ' Uhr'
+        )
+
+    return (
+        'Veröffentlicht am '
+        '<time datetime="' + esc(published) + '">'
+        + display_date
+        + '</time>'
+    )
+
+
+def article_byline(a):
+    publication = article_publication_html(
+        a.get('date', '')
+    )
+
+    author = (
+        '<div class="article-author">'
+        'Von der <a href="/unsere-redaktion/">'
+        'Redaktion Wipperfürth aktuell</a>'
+        '</div>'
+        if a.get('is_advertisement') is not True
+        else ''
+    )
+
+    return (
+        '<div class="article-byline">'
+        + author
+        + (
+            '<div class="article-publication">'
+            + publication
+            + '</div>'
+            if publication else ''
+        )
+        + '</div>'
+    )
+
+
+
 def md(text):
     # Render a restricted Markdown subset safely, without allowing raw HTML.
     text = text or ''
@@ -850,7 +906,7 @@ def base(title,description,content,active='',canonical='',article=False,image=''
 <link rel="icon" type="image/jpeg" href="/assets/logo-wipp-aktuell.jpg?v=2">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title) if title == 'Wipperfürth aktuell' else esc(title) + ' | Wipperfürth aktuell'}</title><meta name="description" content="{esc(description)}">{canonical_tag}<meta name="theme-color" content="#09243d"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}"><meta property="og:type" content="{'article' if article else 'website'}">{social_tags}
-<link rel="stylesheet" href="/assets/style.css?v=20261214-1"><script src="/assets/share.js?v=1" defer></script>
+<link rel="stylesheet" href="/assets/style.css?v=20261214-2"><script src="/assets/share.js?v=1" defer></script>
 </head><body><a class="skip-link" href="#hauptinhalt">Direkt zum Inhalt springen</a><div class="topline"><div class="wrap"><span>Dein Nachrichtenportal für die älteste Stadt des Bergischen Landes</span><div class="topline-social"><a href="https://www.instagram.com/wipp_aktuell/" target="_blank" rel="noopener noreferrer">Instagram: @wipp_aktuell ↗</a><a href="https://www.facebook.com/wippaktuell" target="_blank" rel="noopener noreferrer">Facebook: @wippaktuell ↗</a></div>{more_menu}</div></div>{breaking_news_bar()}<header class="masthead"><div class="wrap masthead-inner"><a href="/" aria-label="Wipperfürth aktuell Startseite">
 <div class="brand-with-logo">
   <img class="site-logo" src="/assets/logo-wipp-aktuell.jpg" alt="Logo von Wipperfürth aktuell">
@@ -862,7 +918,7 @@ def base(title,description,content,active='',canonical='',article=False,image=''
 </a><div class="weather-header"><span id="wipp-wetter" hidden aria-label="Wetter in Wipperfürth"></span></div></div></header>{info_ticker_bar()}<nav class="nav" aria-label="Rubriken"><div class="wrap nav-inner"><a href="/" class="{'active' if not active else ''}">
 Startseite</a>{nav}<a href="/unternehmen/" class="{'active' if canonical.startswith('/unternehmen/') else ''}">Unternehmen</a>
 <a href="/werbung/" class="{'active' if canonical == '/werbung/' else ''}">Werbung schalten</a>
-</div><p class="nav-swipe-hint">← Weitere Rubriken durch Wischen entdecken →</p></nav><div id="hauptinhalt" tabindex="-1"></div>{content}{footer_ad}<footer class="footer"><div class="wrap footer-inner"><div><h3>Wipperfürth aktuell.</h3><p>Lokale Nachrichten und Geschichten aus Wipperfürth. Unabhängiges, nichtamtliches Nachrichtenangebot.</p></div><div><a href="/ueber-uns/">Über uns</a><a href="/kontakt/">Kontakt</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a><a href="https://www.instagram.com/wipp_aktuell/" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="https://www.facebook.com/wippaktuell" target="_blank" rel="noopener noreferrer">Facebook ↗</a></div></div></footer><script src="/assets/app.js?v=20261111-2
+</div><p class="nav-swipe-hint">← Weitere Rubriken durch Wischen entdecken →</p></nav><div id="hauptinhalt" tabindex="-1"></div>{content}{footer_ad}<footer class="footer"><div class="wrap footer-inner"><div><h3>Wipperfürth aktuell.</h3><p>Lokale Nachrichten und Geschichten aus Wipperfürth. Unabhängiges, nichtamtliches Nachrichtenangebot.</p></div><div><a href="/ueber-uns/">Über uns</a><a href="/unsere-redaktion/">Unsere Redaktion</a><a href="/kontakt/">Kontakt</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a><a href="https://www.instagram.com/wipp_aktuell/" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="https://www.facebook.com/wippaktuell" target="_blank" rel="noopener noreferrer">Facebook ↗</a></div></div></footer><script src="/assets/app.js?v=20261111-2
 
 
 
@@ -2305,7 +2361,7 @@ listing(
 )
 ,active=cat,canonical='/rubrik/'+slug(cat)+'/'))
     for a in articles:
-        article=f'''<main class="wrap layout"><article class="article">{category_badges(a)}<h1>{esc(a['title'])}</h1><div class="meta">Veröffentlicht am {prettydate(a.get('date',''))}</div><p class="article-lead">{esc(a.get('summary',''))}</p>
+        article=f'''<main class="wrap layout"><article class="article">{category_badges(a)}<h1>{esc(a['title'])}</h1>{article_byline(a)}<p class="article-lead">{esc(a.get('summary',''))}</p>
 {cover(a, show_credit=True)}
 <div class="article-content">{md(a.get('body',''))}</div>{source_notice(a)}{ai_notice(a)}{share_buttons(a)}{related_articles(a, articles)}<p><a class="button" href="/">← Zurück zur Startseite</a></p></article>{sidebar()}</main>'''
         
@@ -2398,6 +2454,221 @@ listing(
                 canonical='/unternehmen/' + company['slug'] + '/'
             )
         )
+    # Oeffentliche Vorstellung der Redaktion
+    redaktion_html = '''
+    <main class="legal">
+
+      <h1>Unsere Redaktion</h1>
+
+      <p class="article-lead">
+        Lokal. Unabhängig. Informiert.
+        Wir berichten über das, was Wipperfürth bewegt.
+      </p>
+
+      <h2>Wer hinter Wipperfürth aktuell steht</h2>
+
+      <p>
+        Wipperfürth aktuell ist ein unabhängiges,
+        nichtamtliches lokales Nachrichtenportal
+        für Wipperfürth und die umliegende Region.
+        Unser Angebot richtet sich an Menschen,
+        die sich über das Geschehen vor Ort
+        informieren möchten.
+      </p>
+
+      <h2>Redaktionelle Verantwortung</h2>
+
+      <p>
+        <strong>Christian Andres</strong><br>
+        Redaktionell verantwortlich gemäß
+        § 18 Abs. 2 Medienstaatsvertrag (MStV)
+      </p>
+
+      <p>
+        Die Verantwortung für die Veröffentlichung
+        unserer redaktionellen Inhalte liegt
+        bei Wipperfürth aktuell. Die vollständigen
+        Angaben zum Betreiber und zur redaktionellen
+        Verantwortlichkeit finden Sie in unserem
+        <a href="/impressum/">Impressum</a>.
+      </p>
+
+      <h2>Unser journalistisches Selbstverständnis</h2>
+
+      <p>
+        Unser Ziel ist eine verständliche,
+        sachliche und nachvollziehbare
+        Berichterstattung über lokale Ereignisse,
+        kommunalpolitische Entwicklungen,
+        gesellschaftliche Themen und das
+        öffentliche Leben in Wipperfürth.
+      </p>
+
+      <p>
+        Wir orientieren uns an journalistischen
+        Grundsätzen wie Sorgfalt, Transparenz,
+        Wahrhaftigkeit und der Unterscheidung
+        zwischen redaktionellen Informationen
+        und werblichen Inhalten.
+      </p>
+
+      <h2>Recherche und Informationsquellen</h2>
+
+      <p>
+        Grundlage unserer Berichterstattung können
+        unter anderem öffentlich zugängliche
+        Dokumente, kommunale Sitzungsunterlagen,
+        behördliche Mitteilungen, Informationen
+        von Vereinen und Institutionen sowie
+        Hinweise aus der Bevölkerung sein.
+      </p>
+
+      <p>
+        Wir streben eine eigenständige journalistische
+        Aufbereitung der Informationen an.
+        Soweit Quellen in unseren Beiträgen
+        angegeben werden, sollen diese eine
+        nachvollziehbare Einordnung der
+        berichteten Inhalte ermöglichen.
+      </p>
+
+      <h2>Autorenangaben</h2>
+
+      <p>
+        Die Autorenangabe
+        „Redaktion Wipperfürth aktuell“
+        kennzeichnet Beiträge, die der Redaktion
+        unseres Nachrichtenportals zugeordnet sind.
+        Sie ist keine Aussage darüber, dass sämtliche
+        Informationen durch persönliche Beobachtungen
+        vor Ort gewonnen wurden.
+      </p>
+
+      <h2>Umgang mit künstlicher Intelligenz</h2>
+
+      <p>
+        Bei der Erstellung und Aufbereitung
+        redaktioneller Inhalte können Werkzeuge
+        künstlicher Intelligenz eingesetzt werden.
+      </p>
+
+      <p>
+        Angaben zum jeweiligen KI-Einsatz und zum
+        Stand der redaktionellen Prüfung erfolgen
+        im Rahmen unserer vorgesehenen
+        Kennzeichnung direkt am Beitrag.
+        Die Verantwortung für veröffentlichte
+        Inhalte verbleibt beim Herausgeber
+        des Nachrichtenportals.
+      </p>
+
+      <h2>Trennung von Werbung und Redaktion</h2>
+
+      <p>
+        Wipperfürth aktuell bietet Unternehmen
+        verschiedene Werbemöglichkeiten an.
+        Werbeanzeigen, bezahlte
+        Unternehmensvorstellungen und sonstige
+        werbliche Beiträge werden entsprechend
+        gekennzeichnet.
+      </p>
+
+      <p>
+        Werbung soll für unsere Leserinnen und
+        Leser eindeutig von redaktionellen
+        Nachrichten unterscheidbar sein.
+      </p>
+
+      <h2>Korrekturen und Beschwerden</h2>
+
+      <p>
+        Trotz sorgfältiger Arbeit können
+        Fehler entstehen. Hinweise auf mögliche
+        sachliche Unrichtigkeiten nehmen wir
+        entgegen und prüfen sie.
+      </p>
+
+      <p>
+        Sollte eine Korrektur erforderlich sein,
+        wird der betreffende Beitrag entsprechend
+        angepasst.
+      </p>
+
+      <h2>Kontakt zur Redaktion</h2>
+
+      <p>
+        Sie haben einen Nachrichtenhinweis,
+        eine Frage, eine Anregung oder einen
+        Korrekturhinweis?
+        Kontaktieren Sie uns gerne.
+      </p>
+
+      <p>
+        E-Mail:
+        <a href="mailto:info@wipp-aktuell.de">
+          info@wipp-aktuell.de
+        </a>
+      </p>
+
+      <p>
+        <a class="button" href="/kontakt/">
+          Zum Kontaktformular
+        </a>
+      </p>
+
+      <h2>Weitere Informationen</h2>
+
+      <ul>
+        <li><a href="/ueber-uns/">Über uns</a></li>
+        <li><a href="/impressum/">Impressum</a></li>
+        <li><a href="/datenschutz/">Datenschutzerklärung</a></li>
+      </ul>
+
+    </main>
+    '''
+
+    redaktion_schema = {
+        '@context': 'https://schema.org',
+        '@type': 'ProfilePage',
+        '@id': 'https://wipp-aktuell.de/unsere-redaktion/#webpage',
+        'url': 'https://wipp-aktuell.de/unsere-redaktion/',
+        'name': 'Unsere Redaktion',
+        'mainEntity': {
+            '@type': 'Organization',
+            '@id': 'https://wipp-aktuell.de/unsere-redaktion/#redaktion',
+            'name': 'Redaktion Wipperfürth aktuell',
+            'url': 'https://wipp-aktuell.de/unsere-redaktion/',
+            'parentOrganization': {
+                '@type': 'Organization',
+                '@id': 'https://wipp-aktuell.de/#organization',
+                'name': 'Wipperfürth aktuell',
+                'url': 'https://wipp-aktuell.de/'
+            }
+        }
+    }
+
+    redaktion_html += (
+        '<script type="application/ld+json">'
+        + json.dumps(
+            redaktion_schema,
+            ensure_ascii=False
+        ).replace('<', '\\u003c')
+        + '</script>'
+    )
+
+    write(
+        pathlib.Path('unsere-redaktion') / 'index.html',
+        base(
+            'Unsere Redaktion',
+            'Informationen über die Redaktion von '
+            'Wipperfürth aktuell, ihre Verantwortung '
+            'und journalistischen Grundsätze.',
+            redaktion_html,
+            canonical='/unsere-redaktion/'
+        )
+    )
+
+
     # Öffentliche Informationsseite über Wipperfürth aktuell
     ueber_uns_html = '''
     <main class="legal">
@@ -3035,7 +3306,7 @@ listing(
         'Sitemap: https://wipp-aktuell.de/news-sitemap.xml\n'
     )
     links = (
-        ['/', '/ueber-uns/', '/kontakt/', '/impressum/', '/datenschutz/', '/unternehmen/', '/werbung/']
+        ['/', '/ueber-uns/', '/unsere-redaktion/', '/kontakt/', '/impressum/', '/datenschutz/', '/unternehmen/', '/werbung/']
         + [f'/rubrik/{slug(c)}/' for c in CATEGORIES]
         + [f'/artikel/{a["slug"]}/' for a in articles]
         + [f'/unternehmen/{c["slug"]}/' for c in companies]
