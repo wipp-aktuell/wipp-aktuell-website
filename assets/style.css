@@ -3156,3 +3156,13 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
     font-size: 11px;
   }
 }
+/* Schriftfarbe von Buttons auf Informationsseiten korrigieren */
+.legal a.button,
+.legal a.button:link,
+.legal a.button:visited,
+.legal a.button:hover,
+.legal a.button:focus-visible,
+.legal a.button:active {
+  color: #ffffff !important;
+  text-decoration: none !important;
+}
