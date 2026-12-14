@@ -1877,7 +1877,9 @@ def listing(title,description,arr,home=False,premium_ad='',standard_ads=None):
     return hero+premium_ad+f'''<main class="wrap layout"><section>
 <div class="section-heading">
 {'<h2>Neueste Beiträge</h2>' if home else ''}
-<small>{len(arr)} Beiträge</small>
+<div class="section-skyline">
+  <img src="/assets/wipperfuerth-skyline.webp" alt="Silhouette von Wipperfürth">
+</div>
 </div>
 {text}
 </section>{sidebar()}</main>'''
