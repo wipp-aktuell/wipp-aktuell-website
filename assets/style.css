@@ -3100,3 +3100,59 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
     font-size: 12px;
   }
 }
+/* ==========================================
+   Redaktionelle Autoren- und Datumsangaben
+   ========================================== */
+
+.article-byline {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 14px 0 22px;
+  font-family: var(--font-ui, Arial, sans-serif);
+  font-size: 13px;
+  line-height: 1.6;
+  color: #536779;
+}
+
+.article-byline .article-author {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.article-byline .article-author a {
+  color: #245c86;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.article-byline .article-author a:hover,
+.article-byline .article-author a:focus-visible {
+  text-decoration: underline;
+}
+
+.article-byline .article-publication {
+  font-size: 12px;
+  font-weight: 400;
+  color: #536779;
+}
+
+.article-byline time {
+  white-space: normal;
+}
+
+/* Darstellung auf Smartphones */
+@media (max-width: 620px) {
+  .article-byline {
+    margin: 12px 0 18px;
+    gap: 4px;
+  }
+
+  .article-byline .article-author {
+    font-size: 12px;
+  }
+
+  .article-byline .article-publication {
+    font-size: 11px;
+  }
+}
