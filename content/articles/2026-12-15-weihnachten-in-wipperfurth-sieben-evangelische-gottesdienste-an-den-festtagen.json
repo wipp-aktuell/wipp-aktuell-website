@@ -11,5 +11,10 @@
   "is_advertisement": false,
   "show_on_home": true,
   "published": false,
-  "breaking": false
+  "breaking": false,
+  "sources": [
+    "Evangelischer Kirchenkreis An der Agger – Offizielle Übersicht der Weihnachtsgottesdienste 2026: https://www.ekagger.de/de/aktuelles/weihnachtsgottesdienste-2026/",
+    "Evangelische Kirchengemeinde An der Wipper – Offizielle Internetseite: https://kirche-wipper.de/",
+    "Evangelischer Kirchenkreis An der Agger – Hintergrundinformationen zum Zusammenschluss der Kirchengemeinden Wipperfürth und Klaswipper: https://www.ekagger.de/de/aktuelles/detailansicht/neuer-name-evangelische-kirchengemeinde-an-der-wipper"
+  ]
 }
