@@ -3166,3 +3166,36 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   color: #ffffff !important;
   text-decoration: none !important;
 }
+/* ==========================================
+   Responsive Artikeltabellen auf Smartphones
+   ========================================== */
+
+@media (max-width: 620px) {
+
+  .article-content .article-table-scroll {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .article-content .article-table-scroll table {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    table-layout: auto;
+  }
+
+  .article-content .article-table-scroll th,
+  .article-content .article-table-scroll td {
+    min-width: 0 !important;
+    padding: 8px 6px;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    vertical-align: top;
+  }
+
+}
