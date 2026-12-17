@@ -13,5 +13,14 @@
   "is_advertisement": false,
   "show_on_home": true,
   "published": false,
-  "breaking": false
+  "breaking": false,
+  "sources": [
+    "Hansestadt Wipperfürth – Tagesordnung und Sitzungsunterlagen des Stadtrats vom 15. Dezember 2026, insbesondere TOP 1.5.18: https://sessionnet.owl-it.de/wipperfuerth/bi/si0057.asp?__ksinr=3888",
+    "Hansestadt Wipperfürth – Beschlussvorlage V/2026/408/2 zur Haushaltssatzung 2027: https://sessionnet.owl-it.de/wipperfuerth/bi/getfile.asp?id=99006&type=do",
+    "Hansestadt Wipperfürth – Haushaltsplanentwurf 2027 einschließlich Haushaltssicherungskonzept, insbesondere Seite I-44: https://www.wipperfuerth.de/fileadmin/redaktion/Hansestadt_Wipperfuerth/Finanzen/Haushaltsplaene/Haushaltsplanentwurf_2027.pdf⁠",
+    "Hansestadt Wipperfürth – Veränderungsnachweis zum Haushaltsentwurf 2027, Stand 3. Dezember 2026: https://sessionnet.owl-it.de/wipperfuerth/bi/getfile.asp?id=99004&type=do",
+    "Hansestadt Wipperfürth – Aktualisierte Ergebnisplanung des Haushaltssicherungskonzeptes bis 2036: https://sessionnet.owl-it.de/wipperfuerth/bi/getfile.asp?id=99002&type=do",
+    "Hansestadt Wipperfürth – Aktualisierte Finanzplanung des Haushaltssicherungskonzeptes: https://sessionnet.owl-it.de/wipperfuerth/bi/getfile.asp?id=99001&type=do",
+    "Hansestadt Wipperfürth – Investitionsplanung 2027 bis 2030: https://sessionnet.owl-it.de/wipperfuerth/bi/getfile.asp?id=99003&type=do"
+  ]
 }
