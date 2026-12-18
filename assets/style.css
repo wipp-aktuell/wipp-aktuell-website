@@ -226,16 +226,16 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .legal a { color: var(--accent); text-decoration: underline; }
 
 /* Advertisement placements - clear labeling retained */
-.advertisement { width: min(1120px, calc(100% - 32px)); margin: 30px auto; padding: 17px; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 4px 18px rgba(12, 38, 62, .045); }
-.ad-label { margin-bottom: 12px; color: #526578; font-size: 12px; font-weight: 700; letter-spacing: .045em; text-align: center; }
-.ad-link { display: block; color: inherit; text-decoration: none; }
-.ad-link:hover .ad-company { text-decoration: underline; text-underline-offset: 3px; }
-.ad-content { display: flex; align-items: center; gap: 24px; }
-.ad-image { display: block; width: 35%; max-height: 240px; object-fit: contain; border-radius: 4px; }
-.ad-text { flex: 1; min-width: 0; }
-.ad-company { font-family: var(--font-editorial); display: block; color: var(--navy); font-size: 22px; font-weight: 750; line-height: 1.35; }
-.ad-text p { margin: 10px 0 0; color: #44596b; font-size: 15px; line-height: 1.65; }
-.cards > .advertisement { grid-column: 1 / -1; width: 100%; margin: 12px 0; }
+.local-placement { width: min(1120px, calc(100% - 32px)); margin: 30px auto; padding: 17px; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 4px 18px rgba(12, 38, 62, .045); }
+.placement-label { margin-bottom: 12px; color: #526578; font-size: 12px; font-weight: 700; letter-spacing: .045em; text-align: center; }
+.placement-link { display: block; color: inherit; text-decoration: none; }
+.placement-link:hover .placement-company { text-decoration: underline; text-underline-offset: 3px; }
+.placement-content { display: flex; align-items: center; gap: 24px; }
+.placement-image { display: block; width: 35%; max-height: 240px; object-fit: contain; border-radius: 4px; }
+.placement-text { flex: 1; min-width: 0; }
+.placement-company { font-family: var(--font-editorial); display: block; color: var(--navy); font-size: 22px; font-weight: 750; line-height: 1.35; }
+.placement-text p { margin: 10px 0 0; color: #44596b; font-size: 15px; line-height: 1.65; }
+.cards > .local-placement { grid-column: 1 / -1; width: 100%; margin: 12px 0; }
 
 /* Sponsored business directory */
 .company-overview { padding: 42px 0 64px; }
@@ -315,11 +315,11 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   .image-credit { text-align: left; }
   .legal { margin-block: 24px 48px; padding: 22px 19px; }
 
-  .advertisement { width: calc(100% - 24px); margin-block: 18px; padding: 12px; }
-  .ad-content { flex-direction: column; align-items: stretch; gap: 12px; }
-  .ad-image { width: 100%; max-height: 220px; }
-  .ad-company { font-size: 19px; }
-  .ad-text p { font-size: 14px; }
+  .local-placement { width: calc(100% - 24px); margin-block: 18px; padding: 12px; }
+  .placement-content { flex-direction: column; align-items: stretch; gap: 12px; }
+  .placement-image { width: 100%; max-height: 220px; }
+  .placement-company { font-size: 19px; }
+  .placement-text p { font-size: 14px; }
   .company-overview { padding-block: 26px 44px; }
   .company-grid { gap: 16px; }
   .company-card-content h2 { font-size: 18px; }
@@ -846,12 +846,12 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 }
 
 /* Vollbreite Darstellung aller Bildanzeigen */
-.advertisement .ad-full-image {
+.local-placement .placement-full-image {
   display: block;
   width: 100%;
 }
 
-.advertisement .ad-full-image .ad-image {
+.local-placement .placement-full-image .placement-image {
   display: block;
   width: 100%;
   max-height: none;
@@ -860,7 +860,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   border-radius: 8px;
 }
 
-.advertisement .ad-full-image .ad-link {
+.local-placement .placement-full-image .placement-link {
   display: block;
 }
 
@@ -1179,7 +1179,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 }
 
 /* Sidebar-Werbung: gleiche Breite wie normale Kacheln */
-.sidebar > .advertisement {
+.sidebar > .local-placement {
   width: 100%;
   max-width: none;
   box-sizing: border-box;
@@ -1187,25 +1187,25 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 }
 
 /* Werbebilder passen sich der Kachelbreite an */
-.sidebar > .advertisement .ad-full-image,
-.sidebar > .advertisement .ad-link,
-.sidebar > .advertisement .ad-image {
+.sidebar > .local-placement .placement-full-image,
+.sidebar > .local-placement .placement-link,
+.sidebar > .local-placement .placement-image {
   width: 100%;
   max-width: 100%;
 }
 
 @media (max-width: 900px) {
-  .sidebar > .advertisement {
+  .sidebar > .local-placement {
     margin-bottom: 0;
   }
 }
 
 /* Abstand zwischen Seiteninhalt und Footer-Werbung verringern */
-.layout:has(+ .advertisement) {
+.layout:has(+ .local-placement) {
   padding-bottom: 20px;
 }
 
-.layout + .advertisement {
+.layout + .local-placement {
   margin-top: 15px;
   margin-bottom: 30px;
 }
@@ -1497,14 +1497,14 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
    ========================================= */
 
 /* Kachel ohne überflüssige Innenabstände */
-.advertisement {
+.local-placement {
   padding: 0;
   overflow: hidden;
   border-radius: 6px;
 }
 
 /* Dezente Kennzeichnung der Werbeanzeigen */
-.advertisement .ad-label {
+.local-placement .placement-label {
   display: block;
   margin: 0;
   padding: 6px 10px;
@@ -1518,15 +1518,15 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 }
 
 /* Werbemotiv über die gesamte Kachelbreite */
-.advertisement .ad-link,
-.advertisement .ad-full-image {
+.local-placement .placement-link,
+.local-placement .placement-full-image {
   display: block;
   width: 100%;
   max-width: 100%;
 }
 
 /* Bild vollständig und unverzerrt anzeigen */
-.advertisement .ad-full-image .ad-image {
+.local-placement .placement-full-image .placement-image {
   display: block;
   width: 100%;
   height: auto;
@@ -1539,12 +1539,12 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 }
 
 /* Textanzeigen behalten einen Innenabstand */
-.advertisement .ad-content {
+.local-placement .placement-content {
   padding: 18px;
 }
 
 /* Anzeigen in der Seitenleiste */
-.sidebar > .advertisement {
+.sidebar > .local-placement {
   width: 100%;
   max-width: none;
   padding: 0;
@@ -1553,15 +1553,15 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 
 /* Smartphone-Ansicht */
 @media (max-width: 900px) {
-  .advertisement {
+  .local-placement {
     padding: 0;
   }
 
-  .advertisement .ad-label {
+  .local-placement .placement-label {
     padding: 6px 10px;
   }
 
-  .advertisement .ad-full-image .ad-image {
+  .local-placement .placement-full-image .placement-image {
     width: 100%;
     height: auto;
   }
@@ -1573,13 +1573,13 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
    ========================================== */
 
 /* Werbekacheln ohne innere Abstände */
-.advertisement {
+.local-placement {
   padding: 0;
   overflow: hidden;
 }
 
 /* Dezente, aber erkennbare Kennzeichnung */
-.advertisement .ad-label {
+.local-placement .placement-label {
   display: block;
   margin: 0;
   padding: 6px 8px;
@@ -1593,13 +1593,13 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 }
 
 /* Werbebilder über die volle Kachelbreite */
-.advertisement .ad-link,
-.advertisement .ad-full-image {
+.local-placement .placement-link,
+.local-placement .placement-full-image {
   display: block;
   width: 100%;
 }
 
-.advertisement .ad-full-image .ad-image {
+.local-placement .placement-full-image .placement-image {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -1612,28 +1612,28 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 }
 
 /* Innenabstand nur bei reinen Textanzeigen */
-.advertisement .ad-content {
+.local-placement .placement-content {
   padding: 18px;
 }
 
 /* Seitenleistenanzeigen */
-.sidebar > .advertisement {
+.sidebar > .local-placement {
   width: 100%;
   padding: 0;
 }
 
 /* Smartphone-Ansicht */
 @media (max-width: 900px) {
-  .advertisement {
+  .local-placement {
     padding: 0;
   }
 
-  .advertisement .ad-label {
+  .local-placement .placement-label {
     padding: 6px 8px;
     font-size: 10px;
   }
 
-  .advertisement .ad-full-image .ad-image {
+  .local-placement .placement-full-image .placement-image {
     width: 100%;
     height: auto;
   }
@@ -2531,12 +2531,12 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 }
 /* Startseite: Abstand zwischen Premium-Anzeige und Nachrichten */
 
-.hero-startseite ~ .advertisement + .layout {
+.hero-startseite ~ .local-placement + .layout {
   padding-top: 12px;
 }
 
 @media (max-width: 620px) {
-  .hero-startseite ~ .advertisement + .layout {
+  .hero-startseite ~ .local-placement + .layout {
     padding-top: 12px;
   }
 }
