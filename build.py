@@ -1455,6 +1455,8 @@ def render_news_with_ads(articles, ads=None):
 
 
 def event_calendar():
+    import pyphen
+    hyphenator = pyphen.Pyphen(lang='de_DE', left=3, right=3)
     folder = ROOT / 'content' / 'events'
     events = []
     today = datetime.date.today().isoformat()
@@ -1514,7 +1516,11 @@ def event_calendar():
         day = date.strftime('%d')
         month = months[date.month - 1]
 
-        title = esc(str(event['title']))
+        title = esc(re.sub(
+            r'[^\W\d_]{10,}',
+            lambda m: hyphenator.inserted(m.group(0), hyphen='\u00ad'),
+            str(event['title'])
+        ))
         location = esc(str(event.get('location') or ''))
         time = esc(str(event.get('time') or ''))
 
