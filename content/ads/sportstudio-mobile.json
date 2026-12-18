@@ -6,7 +6,7 @@
   "target_url": "https://www.sportstudio-mobile.de/",
   "start_date": "2026-12-18",
   "end_date": "2026-12-26",
-  "active": false,
+  "active": true,
   "priority": 1,
   "booking_status": "Bestätigt"
 }
