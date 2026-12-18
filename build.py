@@ -1365,10 +1365,22 @@ def card(a, related=False):
         search_category
     ).lower()
 
-    date_html = (
-        prettydate(a['date']) + ' · '
-        if a.get('date') else ''
-    )
+    raw_date = str(a.get('date') or '').strip()
+    date_label = prettydate(raw_date) if raw_date else ''
+
+    if raw_date and not is_company and len(raw_date) > 10:
+        try:
+            dt = datetime.datetime.fromisoformat(
+                raw_date.replace('Z', '+00:00')
+            )
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=ZoneInfo('Europe/Berlin'))
+            dt = dt.astimezone(ZoneInfo('Europe/Berlin'))
+            date_label = dt.strftime('%d.%m.%Y · %H:%M Uhr')
+        except ValueError:
+            pass
+
+    date_html = date_label + ' · ' if date_label else ''
 
     return (
         '<a class="story" data-search="' + esc(search_text) +
@@ -1455,7 +1467,7 @@ def render_news_with_ads(articles, ads=None):
     return ''.join(parts)
 
 
-def event_calendar():
+def event_calendar(full=False):
     import pyphen
     hyphenator = pyphen.Pyphen(lang='de_DE', left=3, right=3)
     folder = ROOT / 'content' / 'events'
@@ -1563,25 +1575,25 @@ def event_calendar():
         )
 
 
-    if len(items) > 5:
-        content = (
-            ''.join(items[:5])
-            + '<details class="calendar-expand">'
-            + '<summary>'
-            + '<span class="calendar-show-more">'
-            + 'Alle Veranstaltungen anzeigen'
-            + '</span>'
-            + '<span class="calendar-show-less">'
-            + 'Weniger anzeigen'
-            + '</span>'
-            + '</summary>'
-            + ''.join(items[5:])
-            + '</details>'
-        )
-    elif items:
-        content = ''.join(items)
+    if items:
+        content = ''.join(items if full else items[:5])
     else:
         content = '<p>Derzeit sind keine Termine eingetragen.</p>'
+
+    if full:
+        return (
+            '<section class="legal event-calendar">'
+            '<h1>Veranstaltungskalender</h1>'
+            '<p class="calendar-intro">Das ist los in Wipperfürth</p>'
+            + content
+            + '</section>'
+        )
+
+    content += (
+        '<div class="calendar-expand">'
+        '<a class="button" href="/veranstaltungskalender/">'
+        'Alle Veranstaltungen anzeigen</a></div>'
+    )
 
 
     return (
@@ -2351,6 +2363,15 @@ def main():
 
     write(pathlib.Path('index.html'),base('Wipperfürth aktuell','Aktuelle Nachrichten, Stadtleben und Hintergründe aus Wipperfürth.',listing('Stadtleben','',homepage_entries,True,premium_ad=premium_html,standard_ads=standard_ads)
 ,canonical='/'))
+    write(
+        pathlib.Path('veranstaltungskalender') / 'index.html',
+        base(
+            'Veranstaltungskalender',
+            'Alle bevorstehenden Veranstaltungen in Wipperfürth.',
+            '<main class="wrap">' + event_calendar(full=True) + '</main>',
+            canonical='/veranstaltungskalender/'
+        )
+    )
     RUBRIK_BESCHREIBUNGEN = {
         'Stadtleben': 'Was Wipperfürth bewegt – Menschen, Alltag und Geschichten aus unserer Stadt.',
         'Blaulicht': 'Polizei, Feuerwehr und Rettungsdienste – aktuelle Einsätze und Entwicklungen.',
