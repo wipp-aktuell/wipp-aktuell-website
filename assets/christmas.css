@@ -1,0 +1,67 @@
+/* Weihnachtliche Gestaltung des Schriftzugs */
+
+.masthead .brand.has-christmas-hat {
+  position: relative;
+}
+
+.masthead .christmas-hat {
+  position: absolute;
+  top: -.59em;
+  left: -.15em;
+  width: 1.10em;
+  height: .69em;
+  transform: rotate(-15deg);
+  transform-origin: 40% 90%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.masthead .christmas-hat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    125deg,
+    #ef4444 5%,
+    #c51928 58%,
+    #870c1f
+  );
+  clip-path: polygon(
+    4% 91%, 12% 60%, 24% 34%,
+    38% 13%, 56% 2%, 71% 8%,
+    86% 28%, 97% 58%, 80% 47%,
+    68% 32%, 76% 91%
+  );
+}
+
+.masthead .christmas-hat::after {
+  content: "";
+  position: absolute;
+  width: .26em;
+  height: .26em;
+  right: -.02em;
+  top: .29em;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 20%,
+    #fff 20%,
+    #f6f7f8 65%,
+    #cbd5df 100%
+  );
+  box-shadow: 0 1px 2px #09243d33;
+}
+
+.masthead .christmas-hat > span {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: .84em;
+  height: .23em;
+  border-radius: .11em;
+  background: linear-gradient(
+    #fff 25%,
+    #edf1f4 75%,
+    #cbd5df
+  );
+  box-shadow: 0 1px 2px #09243d40;
+}
