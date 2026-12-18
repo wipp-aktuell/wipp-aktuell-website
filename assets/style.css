@@ -3300,3 +3300,62 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
     flex: 1;
   }
 }
+/* Kompakter Veranstaltungskalender in der Sidebar */
+
+.sidebar .event-calendar {
+  padding: 16px;
+}
+
+.sidebar .event-calendar h3 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.sidebar .event-calendar .calendar-intro {
+  display: none;
+}
+
+.sidebar .event-calendar .calendar-item {
+  gap: 10px;
+  padding: 9px 0;
+}
+
+.sidebar .event-calendar .calendar-date {
+  flex: 0 0 42px;
+  min-height: 44px;
+  padding: 4px 3px;
+  border-radius: 5px;
+}
+
+.sidebar .event-calendar .calendar-date strong {
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.sidebar .event-calendar .calendar-date small {
+  margin-top: 2px;
+  font-size: 10px;
+}
+
+.sidebar .event-calendar .calendar-details {
+  padding-top: 1px;
+}
+
+.sidebar .event-calendar .calendar-details > strong {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.sidebar .event-calendar .calendar-details > small {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.sidebar .event-calendar .calendar-expand {
+  margin-top: 8px;
+}
+
+.sidebar .event-calendar .calendar-expand .button {
+  padding: 9px 10px;
+}
