@@ -1106,7 +1106,12 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   font-size: 14px;
   font-weight: 700;
   line-height: 1.4;
-  overflow-wrap: anywhere;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+  word-break: normal;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
 }
 
 .event-calendar .calendar-details > small {
