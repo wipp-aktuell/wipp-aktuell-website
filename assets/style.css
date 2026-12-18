@@ -3359,30 +3359,30 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .sidebar .event-calendar .calendar-expand .button {
   padding: 9px 10px;
 }
-/* Professionelle Wetterübersicht im Header */
+/* Kompakte Wetterübersicht im Querformat */
 
 .masthead .weather-header #wipp-wetter:not([hidden]) {
-  display: grid;
-  gap: 6px;
+  display: block;
   width: max-content;
   max-width: 100%;
-  box-sizing: border-box;
-  padding: 8px 12px;
-  background: #fff;
-  border: 1px solid #e1e8ed;
-  border-radius: 7px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
   font-family: var(--font-ui);
   color: #09243d;
-  white-space: normal;
 }
 
+/* Überschrift nur für Screenreader */
+
 .weather-header .weather-heading {
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: #61758a;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .weather-header .weather-row {
@@ -3394,21 +3394,23 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .weather-header .weather-row .weather-current,
 .weather-header .weather-row .weather-day {
   display: grid;
-  justify-items: center;
+  grid-template-columns: auto auto;
+  justify-content: center;
   align-items: center;
-  gap: 3px;
-  flex: 1 1 0;
-  min-width: 66px;
-  box-sizing: border-box;
-  padding: 0 10px;
+  gap: 3px 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 12px;
   white-space: nowrap;
 }
 
 .weather-header .weather-row .weather-day {
-  border-left: 1px solid #e1e8ed;
+  border-left: 1px solid #dce4eb;
 }
 
 .weather-header .weather-day-label {
+  grid-column: 1 / -1;
+  text-align: center;
   font-size: 11px;
   font-weight: 600;
   color: #61758a;
@@ -3418,8 +3420,8 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 23px;
+  height: 23px;
   color: #46718e;
 }
 
@@ -3430,16 +3432,14 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 }
 
 .weather-header .weather-current-temp {
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 800;
-  line-height: 1.2;
 }
 
 .weather-header .weather-day-temp {
   display: flex;
   align-items: baseline;
-  gap: 5px;
-  line-height: 1.2;
+  gap: 4px;
 }
 
 .weather-header .weather-high {
@@ -3454,35 +3454,42 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   color: #758595;
 }
 
-/* Wetterübersicht auf Smartphones */
+/* Kompakte Mobilversion */
 
 @media (max-width: 620px) {
   .masthead .weather-header #wipp-wetter:not([hidden]) {
     width: 100%;
-    padding: 7px 8px;
-    gap: 5px;
   }
 
   .weather-header .weather-row .weather-current,
   .weather-header .weather-row .weather-day {
-    min-width: 0;
-    padding: 0 4px;
+    flex: 1 1 0;
+    padding: 0 3px;
+    gap: 2px 3px;
   }
 
   .weather-header .weather-day-icon {
-    width: 22px;
-    height: 22px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .weather-header .weather-day-label {
+    font-size: 10px;
   }
 
   .weather-header .weather-current-temp {
-    font-size: 17px;
+    font-size: 14px;
   }
 
   .weather-header .weather-high {
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .weather-header .weather-low {
     font-size: 11px;
+  }
+
+  .weather-header .weather-day-temp {
+    gap: 3px;
   }
 }
