@@ -3166,10 +3166,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   color: #ffffff !important;
   text-decoration: none !important;
 }
-/* ==========================================
-   Responsive Artikeltabellen auf Smartphones
-   ========================================== */
-
+/* Optimierte Tabellendarstellung auf Smartphones */
 @media (max-width: 620px) {
 
   .article-content .article-table-scroll {
@@ -3183,19 +3180,25 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    table-layout: auto;
+    table-layout: auto !important;
   }
 
   .article-content .article-table-scroll th,
   .article-content .article-table-scroll td {
     min-width: 0 !important;
     padding: 8px 6px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.5;
     white-space: normal !important;
-    overflow-wrap: anywhere;
-    word-break: normal;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    hyphens: auto;
     vertical-align: top;
+  }
+
+  .article-content .article-table-scroll th:first-child,
+  .article-content .article-table-scroll td:first-child {
+    hyphens: none;
   }
 
 }
