@@ -1745,10 +1745,10 @@ def optimize_ad_image(image_path):
 
                         if len(optimized) < len(raw):
                             name = hashlib.sha256(raw).hexdigest() + '.webp'
-                            folder = DIST / 'ad-images'
+                            folder = DIST / 'placement-media'
                             folder.mkdir(parents=True, exist_ok=True)
                             (folder / name).write_bytes(optimized)
-                            result = '/ad-images/' + name
+                            result = '/placement-media/' + name
 
     except Exception as error:
         print('Werbebild-Optimierung fehlgeschlagen:', image_path, error)
@@ -1773,20 +1773,20 @@ def render_ad(ad):
     ):
         optimized_image = optimize_ad_image(image)
         image_html = (
-            '<img class="ad-image" loading="lazy" src="'
+            '<img class="placement-image" loading="lazy" src="'
             + esc(optimized_image) + '" alt="' + image_alt + '">'
         )
 
 
     content = (
-        '<div class="ad-full-image">'
+        '<div class="placement-full-image">'
         + image_html
         + '</div>'
         if image_html
         else (
-            '<div class="ad-content">'
-            '<div class="ad-text">'
-            '<strong class="ad-company">' + company + '</strong>'
+            '<div class="placement-content">'
+            '<div class="placement-text">'
+            '<strong class="placement-company">' + company + '</strong>'
             + ('<p>' + description + '</p>' if description else '')
             + '</div></div>'
         )
@@ -1795,14 +1795,14 @@ def render_ad(ad):
 
     if target:
         content = (
-            '<a class="ad-link" href="' + esc(target)
+            '<a class="placement-link" href="' + esc(target)
             + '" target="_blank" rel="sponsored noopener noreferrer">'
             + content + '</a>'
         )
 
     return (
-        '<aside class="advertisement" aria-label="Werbung">'
-        '<div class="ad-label">Anzeige</div>'
+        '<aside class="local-placement" aria-label="Werbung">'
+        '<div class="placement-label">Anzeige</div>'
         + content
         + '</aside>'
     )
