@@ -6,7 +6,7 @@
   "target_url": "https://roesler.digital/",
   "start_date": "2026-11-12",
   "end_date": "2026-12-13",
-  "active": true,
+  "active": false,
   "priority": 1,
   "booking_status": "Bestätigt"
 }
