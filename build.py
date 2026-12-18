@@ -1516,9 +1516,17 @@ def event_calendar():
         day = date.strftime('%d')
         month = months[date.month - 1]
 
+        hyphenation_exceptions = {
+            'Jugendsinfonieorchester': 'Jugend\u00adsinfonie\u00adorchester',
+            'Jugendsinfonieorchesters': 'Jugend\u00adsinfonie\u00adorchesters',
+        }
+
         title = esc(re.sub(
             r'[^\W\d_]{10,}',
-            lambda m: hyphenator.inserted(m.group(0), hyphen='\u00ad'),
+            lambda m: hyphenation_exceptions.get(
+                m.group(0),
+                hyphenator.inserted(m.group(0), hyphen='\u00ad')
+            ),
             str(event['title'])
         ))
         location = esc(str(event.get('location') or ''))
