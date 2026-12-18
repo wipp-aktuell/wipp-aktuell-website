@@ -1479,9 +1479,23 @@ def event_calendar():
             except (ValueError, OSError, TypeError):
                 continue
 
+    def event_time_sort_key(event):
+        value = str(event.get('time') or '').strip().lower()
+        match = re.match(
+            r'^(?:ab\s+)?(\d{1,2})(?:[.:](\d{2}))?(?=\s|uhr\b|[-–—]|$)',
+            value
+        )
+        if match:
+            hour = int(match.group(1))
+            minute = int(match.group(2) or 0)
+            if 0 <= hour < 24 and 0 <= minute < 60:
+                return hour * 60 + minute
+
+        return 24 * 60
+
     events.sort(key=lambda e: (
-        str(e.get('date', '')),
-        str(e.get('time', ''))
+        str(e.get('date') or '')[:10],
+        event_time_sort_key(e)
     ))
 
     months = [
