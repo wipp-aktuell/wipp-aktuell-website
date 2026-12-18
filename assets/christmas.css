@@ -143,3 +143,21 @@ body:has(.has-christmas-hat) .topline {
     background-size: 450px auto;
   }
 }
+/* Natürlichere Weihnachtsgirlande */
+
+.masthead:has(.has-christmas-hat)::after {
+  width: min(100%, 760px);
+  height: clamp(56px, 15.8vw, 122px);
+  margin: 0 auto 6px;
+  background-image: url("/assets/christmas-garland-natural.webp");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% auto;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 5%,
+    #000 95%,
+    transparent
+  );
+}
