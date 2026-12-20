@@ -735,7 +735,7 @@ def md(text):
                         break
 
                     cells = [
-                        cell.strip()
+                        cell.strip().replace(r'\.', '.')
                         for cell in row.strip('|').split('|')
                     ]
 
