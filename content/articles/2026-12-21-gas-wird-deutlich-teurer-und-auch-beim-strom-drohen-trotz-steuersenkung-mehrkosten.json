@@ -12,7 +12,7 @@
   "ai_usage": "KI-generiert, redaktionell geprüft",
   "is_advertisement": false,
   "show_on_home": true,
-  "published": false,
+  "published": true,
   "breaking": false,
   "sources": [
     "BEW – Grundversorgung Strom und Informationen zur Stromsteuersenkung: https://www.bergische-energie.de/basis-strom",
