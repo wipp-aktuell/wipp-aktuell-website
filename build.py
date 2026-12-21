@@ -1390,7 +1390,7 @@ def card(a, related=False):
         + (
             '<div class="article-advertisement-label">Anzeige</div>'
             '<div class="category-pills">'
-            '<span class="pill">Unternehmensvorstellung</span>'
+            '<span class="pill">Unternehmen</span>'
             '</div>'
             if is_company else category_badges(a)
         )
@@ -2483,7 +2483,7 @@ listing(
             '<article class="article company-detail">'
             '<div class="article-advertisement-label">Anzeige</div>'
             '<div class="category-pills">'
-            '<span class="pill">Unternehmensvorstellung</span>'
+            '<span class="pill">Unternehmen</span>'
             '</div>'
             '<h1>' + company_title + '</h1>'
             '<p class="article-lead">' + company_summary + '</p>'
