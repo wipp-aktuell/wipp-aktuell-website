@@ -1332,14 +1332,15 @@ def category_badges(a):
     text = ' · '.join(esc(category) for category in categories)
 
     advertisement = (
-        '<div class="article-advertisement-label">Anzeige</div>'
+        '<span class="article-advertisement-label">Anzeige</span>'
         if a.get('is_advertisement') is True
         else ''
     )
 
     return (
-        advertisement
-        + '<div class="category-pills"><span class="pill">'
+        '<div class="category-pills">'
+        + advertisement
+        + '<span class="pill">'
         + text
         + '</span></div>'
     )
@@ -1388,8 +1389,8 @@ def card(a, related=False):
         + cover(a, related=related)
         + '<div class="story-body">'
         + (
-            '<div class="article-advertisement-label">Anzeige</div>'
             '<div class="category-pills">'
+            '<span class="article-advertisement-label">Anzeige</span>'
             '<span class="pill">Unternehmen</span>'
             '</div>'
             if is_company else category_badges(a)
@@ -2481,8 +2482,8 @@ listing(
         company_html = (
             '<main class="wrap layout">'
             '<article class="article company-detail">'
-            '<div class="article-advertisement-label">Anzeige</div>'
             '<div class="category-pills">'
+            '<span class="article-advertisement-label">Anzeige</span>'
             '<span class="pill">Unternehmen</span>'
             '</div>'
             '<h1>' + company_title + '</h1>'
