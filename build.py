@@ -2492,7 +2492,9 @@ listing(
             + '<div class="article-content">'
             + company_body
             + company_link
-            + '</div></article>'
+            + '</div>'
+            + ai_notice(company)
+            + '</article>'
             + sidebar()
             + '</main>'
         )
