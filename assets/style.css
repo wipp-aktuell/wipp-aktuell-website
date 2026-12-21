@@ -3506,3 +3506,13 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
     font-size: 14px;
   }
 }
+/* Anzeigenkennzeichnung neben der Rubrik */
+
+.category-pills .article-advertisement-label {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  align-self: center;
+  white-space: nowrap;
+}
