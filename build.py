@@ -1263,7 +1263,7 @@ def source_notice(a):
     )
 
 
-def ai_notice(a):
+def ai_notice(a, is_ad=False):
     usage = a.get('ai_usage', 'Keine KI')
 
     notices = {
@@ -1288,7 +1288,12 @@ def ai_notice(a):
 
     if not notice:
         return ''
-
+    if is_ad or a.get('is_advertisement') is True:
+        notice = notice.replace(
+            ' Die redaktionelle Verantwortung liegt bei Wipperfürth aktuell.',
+            ''
+        )
+        notice = notice.replace('Dieser Beitrag', 'Dieser Werbebeitrag', 1)
     return (
         '<div class="ai-notice" role="note">'
         '<strong>Hinweis zur Erstellung</strong>'
@@ -2493,7 +2498,7 @@ listing(
             + company_body
             + company_link
             + '</div>'
-            + ai_notice(company)
+            + ai_notice(company, is_ad=True)
             + '</article>'
             + sidebar()
             + '</main>'
