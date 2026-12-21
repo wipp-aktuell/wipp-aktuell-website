@@ -1294,6 +1294,15 @@ def ai_notice(a, is_ad=False):
             ''
         )
         notice = notice.replace('Dieser Beitrag', 'Dieser Werbebeitrag', 1)
+
+        if usage in (
+            'KI-unterstützt, redaktionell geprüft',
+            'KI-generiert, redaktionell geprüft'
+        ):
+            notice = notice.replace(
+                'redaktionell geprüft.',
+                'vom Auftraggeber geprüft und freigegeben.'
+            )
     return (
         '<div class="ai-notice" role="note">'
         '<strong>Hinweis zur Erstellung</strong>'
