@@ -327,7 +327,19 @@ content:
       - name: body
         label: Unternehmensvorstellung
         type: rich-text
-
+        
+      - name: ai_usage
+        label: KI-Einsatz im Beitrag
+        type: select
+        required: true
+        default: "Keine KI"
+        options:
+          values:
+            - "Keine KI"
+            - "KI-unterstützt, redaktionell geprüft"
+            - "KI-generiert, redaktionell geprüft"
+            - "KI-generiert, ohne redaktionelle Prüfung"
+            
       - name: website
         label: Unternehmenswebsite
         type: string
