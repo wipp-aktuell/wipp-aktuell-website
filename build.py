@@ -2845,7 +2845,11 @@ listing(
     
     company_cards = []
 
-    for company in companies:
+    for company in sorted(
+        companies,
+        key=lambda c: str(c.get('company') or '').strip().casefold()
+        .replace('ä', 'a').replace('ö', 'o').replace('ü', 'u')
+    ):
         title = esc(company.get('title', ''))
         name = esc(company.get('company', ''))
         category = esc(company.get('category', ''))
