@@ -3516,3 +3516,13 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   align-self: center;
   white-space: nowrap;
 }
+/* Sprachgerechte Silbentrennung bei Artikelüberschriften */
+
+.article h1,
+.story h3 {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  word-break: normal;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
