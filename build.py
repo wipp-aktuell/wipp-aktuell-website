@@ -616,7 +616,52 @@ def article_byline(a):
     )
 
 
+def youtube_video_html(line):
+    from urllib.parse import parse_qs
 
+    match = re.fullmatch(r'YouTube:\s*(.+)', line, re.IGNORECASE)
+    if not match:
+        return ''
+
+    value = match.group(1).strip()
+    link = re.fullmatch(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>.*</a>', value)
+    if link:
+        value = link.group(1)
+
+    try:
+        url = urlsplit(html.unescape(value))
+        if url.scheme not in ('http', 'https') or url.username or url.password:
+            return ''
+
+        host = url.hostname
+        path = url.path.strip('/').split('/')
+        video_id = ''
+
+        if host == 'youtu.be' and len(path) == 1:
+            video_id = path[0]
+        elif host in ('youtube.com', 'www.youtube.com', 'm.youtube.com'):
+            if path == ['watch']:
+                video_id = parse_qs(url.query).get('v', [''])[0]
+            elif len(path) == 2 and path[0] in ('shorts', 'live', 'embed'):
+                video_id = path[1]
+
+        if not re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id):
+            return ''
+    except ValueError:
+        return ''
+
+    return (
+        '<div class="youtube-embed">'
+        '<div class="youtube-player">'
+        '<div class="youtube-placeholder">'
+        '<button type="button" class="button youtube-load" data-video-id="'
+        + video_id + '">YouTube-Video laden</button>'
+        '<p>Beim Laden werden Daten an YouTube übermittelt.</p>'
+        '</div></div>'
+        '<a href="https://www.youtube.com/watch?v=' + video_id
+        + '" target="_blank" rel="noopener noreferrer">'
+        'Video auf YouTube öffnen</a></div>'
+    )
 def md(text):
     # Render a restricted Markdown subset safely, without allowing raw HTML.
     text = text or ''
@@ -691,7 +736,12 @@ def md(text):
     while i < len(lines):
         line = lines[i].strip()
         i += 1
-
+        video_html = youtube_video_html(line)
+        if video_html:
+            flush_paragraph()
+            flush_list()
+            blocks.append(video_html)
+            continue
         # Markdown-Tabellen erkennen
         if i < len(lines) and '|' in line:
             header_cells = [
