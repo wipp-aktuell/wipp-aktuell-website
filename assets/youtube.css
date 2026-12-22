@@ -1,0 +1,58 @@
+/* Eingebettete YouTube-Videos */
+
+.youtube-embed {
+  margin: 28px 0;
+  width: 100%;
+}
+
+.youtube-player {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 180px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #09243d;
+}
+
+.youtube-placeholder {
+  padding: 18px;
+  text-align: center;
+  color: #ffffff;
+}
+
+.youtube-placeholder .youtube-load {
+  background: #c62828;
+  color: #ffffff;
+  font-size: 15px;
+  padding: 12px 20px;
+}
+
+.youtube-placeholder .youtube-load:hover {
+  background: #a51f1f;
+}
+
+.youtube-placeholder p {
+  margin: 14px 0 0;
+  color: #d3dce5;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.youtube-player iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.youtube-embed > a {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  text-align: right;
+}
