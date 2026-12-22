@@ -77,7 +77,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .masthead { background: #fff; border-bottom: 1px solid var(--line); }
 .masthead-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 112px; }
 .brand-with-logo { display: flex; align-items: center; gap: 15px; min-width: 0; }
-.masthead .brand-with-logo { display: flex; flex-direction: row; align-items: center; gap: 15px; }
+.masthead .brand-with-logo { flex-direction: row; }
 .site-logo, .masthead .site-logo { display: block; width: 66px; height: 66px; max-width: 66px; flex: 0 0 auto; object-fit: cover; border-radius: 7px; }
 .brand, .masthead .brand-with-logo .brand {
   color: var(--navy);
@@ -131,7 +131,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 40px; padding-top: 44px; padding-bottom: 76px; }
 .layout > * { min-width: 0; }
 .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 14px; border-bottom: 1px solid #bfcbd5; margin-bottom: 23px; padding-bottom: 12px; }
-.section-heading h2 { margin: 0; color: var(--navy); font-family: var(--font-editorial); font-size: clamp(26px, 2.6vw, 33px); font-weight: 800; letter-spacing: -.038em; line-height: 1.18; }
+.section-heading h2 { margin: 0; color: var(--navy); font-family: var(--font-editorial); font-weight: 800; letter-spacing: -.038em; }
 .section-heading small { margin-bottom: 3px; color: var(--muted); font-size: 12px; }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .story { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 5px; background: var(--card); transition: box-shadow .2s ease, transform .2s ease; }
@@ -150,8 +150,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   line-height: 1.22;
   -webkit-hyphens: auto;
   hyphens: auto;
-  word-break: normal;
-  overflow-wrap: normal;
 }
 .story p { margin: 0 0 17px; color: #506273; font-size: 14px; line-height: 1.68; }
 .meta { color: var(--muted); font-size: 12px; letter-spacing: .01em; }
@@ -172,7 +170,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 
 /* Article pages */
 .article { min-width: 0; padding: clamp(25px, 4.3vw, 54px); border: 1px solid var(--line); border-radius: 5px; background: #fff; }
-.article h1 { max-width: 800px; margin: 12px 0 19px; color: var(--navy); font-family: var(--font-editorial); font-size: clamp(32px, 4.1vw, 49px); font-weight: 800; letter-spacing: -.043em; line-height: 1.13; text-wrap: balance; overflow-wrap: anywhere; }
+.article h1 { max-width: 800px; margin: 12px 0 19px; color: var(--navy); font-family: var(--font-editorial); font-weight: 800; text-wrap: balance; overflow-wrap: anywhere; }
 .article-lead { font-family: var(--font-ui); margin: 16px 0 22px; color: #34495d; font-size: clamp(17px, 1.75vw, 20px); line-height: 1.65; font-weight: 450; }
 .article-content { font-family: var(--font-ui); color: #243545; font-size: 17px; line-height: 1.85; overflow-wrap: break-word; }
 .article-content p { margin: 0 0 1.35em; }
@@ -213,7 +211,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 }
 .article .cover { margin: 24px 0; }
 .article-figure { margin: 24px 0 28px; }
-.article-figure .cover { margin: 0; }
 .article-figure img { display: block; width: 100%; height: auto; object-fit: cover; }
 .image-credit { margin-top: 7px; padding: 0 2px; color: var(--muted); font-size: 12px; line-height: 1.5; text-align: right; }
 .notice { margin: 20px 0; padding: 14px 16px; border-left: 3px solid #d9a259; background: #fff9ec; color: #614c2a; font-size: 14px; line-height: 1.6; }
@@ -226,7 +223,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .legal a { color: var(--accent); text-decoration: underline; }
 
 /* Advertisement placements - clear labeling retained */
-.local-placement { width: min(1120px, calc(100% - 32px)); margin: 30px auto; padding: 17px; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 4px 18px rgba(12, 38, 62, .045); }
+.local-placement { width: min(1120px, calc(100% - 32px)); margin: 30px auto; border: 1px solid var(--line); background: #fff; box-shadow: 0 4px 18px rgba(12, 38, 62, .045); }
 .placement-label { margin-bottom: 12px; color: #526578; font-size: 12px; font-weight: 700; letter-spacing: .045em; text-align: center; }
 .placement-link { display: block; color: inherit; text-decoration: none; }
 .placement-link:hover .placement-company { text-decoration: underline; text-underline-offset: 3px; }
@@ -280,17 +277,15 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 /* Phone: klare Abstaende und gut lesbare Groessen */
 @media (max-width: 620px) {
   .wrap { padding-inline: 18px; }
-  .topline .wrap { justify-content: center; min-height: 34px; padding-block: 7px; text-align: center; font-size: 11px; }
+  .topline .wrap { justify-content: center; min-height: 34px; padding-block: 7px; font-size: 11px; }
   .topline .wrap > a { display: none; }
 
   .masthead-inner { flex-direction: column; align-items: flex-start; gap: 11px; padding-block: 17px; min-height: 0; }
-  .masthead .brand-with-logo { gap: 10px; }
   .site-logo, .masthead .site-logo { width: 52px; height: 52px; max-width: 52px; }
   .brand, .masthead .brand-with-logo .brand { font-size: clamp(21px, 5.2vw, 26px); }
   .brand-sub, .masthead .brand-sub, .masthead .tagline { margin-left: 62px; letter-spacing: .12em; font-size: 9px; }
   .social, .masthead .social, .masthead .header-links { flex-wrap: wrap; gap: 14px; }
 
-  .nav-inner { gap: 21px; }
   .nav a { padding-block: 13px 12px; font-size: 12px; }
   .hero { padding: 33px 0 37px; }
   .hero::before { width: 290px; height: 290px; right: -145px; top: -150px; border-width: 45px; }
@@ -308,7 +303,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   .sidebox h3, .sidebar-box h3 { font-size: 21px; }
 
   .article { padding: 23px 19px; }
-  .article h1 { font-size: clamp(29px, 7vw, 36px); }
   .article-content { font-size: 16.5px; line-height: 1.8; }
   .article-lead { font-size: 17px; }
   .article-figure { margin-bottom: 20px; }
@@ -429,7 +423,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   .masthead .weather-header #wipp-wetter:not([hidden]) {
     justify-content: flex-start;
     flex-wrap: wrap;
-    width: auto;
     font-size: 12px;
     white-space: normal;
     gap: 5px;
@@ -627,7 +620,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   background-position: center;
   background-repeat: no-repeat;
 }
-
 
 /* Politik: gleiche Hoehe wie andere Rubriken */
 .hero.hero-politik {
@@ -832,9 +824,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   .hero.hero-stadtgeschichte,
   .hero.hero-unternehmen,
   .hero.hero-werbung {
-    height: 190px;
-    min-height: 190px;
-    padding: 38px 0 42px;
     display: block;
   }
 }
@@ -849,15 +838,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .local-placement .placement-full-image {
   display: block;
   width: 100%;
-}
-
-.local-placement .placement-full-image .placement-image {
-  display: block;
-  width: 100%;
-  max-height: none;
-  height: auto;
-  object-fit: contain;
-  border-radius: 8px;
 }
 
 .local-placement .placement-full-image .placement-link {
@@ -924,7 +904,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
     padding-bottom: 25px;
   }
 }
-
 
 /* Startseite: Textblock exakt vertikal zentrieren */
 .hero.hero-startseite {
@@ -1180,8 +1159,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 
 /* Sidebar-Werbung: gleiche Breite wie normale Kacheln */
 .sidebar > .local-placement {
-  width: 100%;
-  max-width: none;
   box-sizing: border-box;
   margin: 0 0 20px 0;
 }
@@ -1498,73 +1475,19 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 
 /* Kachel ohne überflüssige Innenabstände */
 .local-placement {
-  padding: 0;
-  overflow: hidden;
   border-radius: 6px;
-}
-
-/* Dezente Kennzeichnung der Werbeanzeigen */
-.local-placement .placement-label {
-  display: block;
-  margin: 0;
-  padding: 6px 10px;
-  background: #ffffff;
-  color: #7b8794;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: 0.02em;
-  text-align: center;
 }
 
 /* Werbemotiv über die gesamte Kachelbreite */
 .local-placement .placement-link,
 .local-placement .placement-full-image {
-  display: block;
-  width: 100%;
   max-width: 100%;
-}
-
-/* Bild vollständig und unverzerrt anzeigen */
-.local-placement .placement-full-image .placement-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border-radius: 0;
-  object-fit: contain;
-}
-
-/* Textanzeigen behalten einen Innenabstand */
-.local-placement .placement-content {
-  padding: 18px;
 }
 
 /* Anzeigen in der Seitenleiste */
 .sidebar > .local-placement {
-  width: 100%;
   max-width: none;
-  padding: 0;
   overflow: hidden;
-}
-
-/* Smartphone-Ansicht */
-@media (max-width: 900px) {
-  .local-placement {
-    padding: 0;
-  }
-
-  .local-placement .placement-label {
-    padding: 6px 10px;
-  }
-
-  .local-placement .placement-full-image .placement-image {
-    width: 100%;
-    height: auto;
-  }
 }
 
 /* ==========================================
@@ -1658,19 +1581,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
    Grafische Hinweiskachel
    ========================================= */
 
-.sidebar > .hinweis-bildkachel {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  overflow: hidden;
-  border-radius: 5px;
-}
 
 .sidebar .hinweis-bildkachel a {
   display: block;
@@ -1733,7 +1643,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
     margin-bottom: 0;
   }
 }
-
 
 /* =========================================
    Bildunterschriften in Nachrichtenartikeln
@@ -2140,17 +2049,13 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .company-detail .article-content a.button,
 .company-detail .article-content a.button:visited {
   display: inline-block;
-  background-color: #275e8b;
   color: #ffffff;
-  text-decoration: none;
   font-weight: 700;
 }
 
 .company-detail .article-content a.button:hover,
 .company-detail .article-content a.button:focus-visible {
-  background-color: #194c73;
   color: #ffffff;
-  text-decoration: none;
 }
 /* Unternehmensvorstellungen: Buttontext immer weiss */
 .company-detail .article-content a.button,
@@ -2545,8 +2450,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .story h3 {
   -webkit-hyphens: none;
   hyphens: none;
-  word-break: normal;
-  overflow-wrap: break-word;
   text-wrap: pretty;
 }
 /* Nachrichtenüberschriften: vorhandene Trennstellen bevorzugen */
@@ -2798,10 +2701,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
     font-size: 13px;
   }
 
-  .article-content .article-table-scroll th,
-  .article-content .article-table-scroll td {
-    padding: 10px 12px;
-  }
 }
 /* Vorschaukacheln: Bilder sauber und proportional skalieren */
 .story > .article-figure .cover {
