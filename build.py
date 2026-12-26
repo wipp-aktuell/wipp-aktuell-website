@@ -26,6 +26,7 @@ MORE_CATEGORY_GROUPS = [
         'Natur & Umwelt',
         'Bildung & Schule',
         'Vereine & Ehrenamt',
+        'Kirche & Religion',
         'Kultur',
         'Bergisches Land'
     ]),
@@ -2454,6 +2455,7 @@ def main():
         'Natur & Umwelt': 'Natur, Tierwelt, Klima und Umweltschutz.',
         'Bildung & Schule': 'Schulen, Ausbildung und Bildungsthemen.',
         'Vereine & Ehrenamt': 'Vereinsleben und freiwilliges Engagement.',
+        'Kirche & Religion': 'Kirchliches Leben, Glauben, Religionsgemeinschaften und Gottesdienste in Wipperfürth.',
         'Kultur': 'Kunst, Musik, Theater und kulturelles Leben.',
         'Bergisches Land': 'Nachrichten und Geschichten aus der Region.',
         'Panorama': 'Nachrichten und Geschichten über Wipperfürth hinaus.',
