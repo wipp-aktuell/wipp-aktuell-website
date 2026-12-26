@@ -1,11 +1,11 @@
 {
   "title": "Sportstudio Mobile",
   "company": "Sportstudio Mobile",
-  "placement": "Sidebar-1",
-  "image": "/uploads/weihnachtswerbung-anzeige.png",
+  "placement": "Premium-Startseite",
+  "image": "/uploads/werbung-januar-2.jpg",
   "target_url": "https://www.sportstudio-mobile.de/",
   "start_date": "2026-12-18",
-  "end_date": "2026-12-26",
+  "end_date": "2027-01-18",
   "active": true,
   "priority": 1,
   "booking_status": "Bestätigt"
