@@ -1,0 +1,29 @@
+.wp-portfolio{--ink:#112f46;--accent:#205d83;color:var(--ink);padding-block:30px 48px;line-height:1.55}
+.wp-portfolio *{box-sizing:border-box}
+.wp-portfolio .wp-einstieg,.wp-portfolio .wp-story{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.wp-portfolio .wp-einstieg>div,.wp-portfolio .wp-story>div{flex:1 1 540px}
+.wp-portfolio :is(h2,h3,p){margin:0 0 .65em}
+.wp-portfolio .werbung-gruppe,.wp-portfolio .wp-breit,.wp-portfolio .wp-kontakt,.wp-portfolio .wp-story{margin:34px 0 0}
+.wp-portfolio .company-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
+.wp-portfolio .wp-karte{min-width:0;background:white;display:flex;flex-direction:column;border:1px solid #d5e0e7;border-radius:12px;overflow:hidden}
+.wp-portfolio .wp-vorschau{background:#e8eff4;padding:14px;position:relative;text-align:center;min-width:0}
+.wp-portfolio .wp-wechsel input{position:absolute;width:1px;height:1px;opacity:0}
+.wp-portfolio .wp-wechsel label{display:inline-block;font-size:14px;font-weight:700;padding:7px 10px;margin-bottom:12px;border-radius:6px;cursor:pointer;color:var(--ink)}
+.wp-portfolio .wp-wechsel input:checked+label{background:var(--accent);color:white}
+.wp-portfolio .wp-wechsel input:focus-visible+label,.wp-portfolio .wp-bild:focus-visible{outline:3px solid #c06409;outline-offset:2px}
+.wp-portfolio a.wp-bild{display:block;color:var(--accent);font-weight:bold;text-decoration:none;font-size:14px}
+.wp-portfolio a.wp-bild img{display:block;width:100%;height:auto;max-height:360px;object-fit:contain;margin:0 auto 9px;border-radius:5px}
+.wp-portfolio .wp-wechsel .wp-mobil,.wp-portfolio .wp-mobilwahl:checked~.wp-desktop{display:none}
+.wp-portfolio .wp-mobilwahl:checked~.wp-mobil{display:block}
+.wp-portfolio .wp-inhalt{padding:20px;display:flex;align-items:flex-start;flex-direction:column;flex:1;min-width:0}
+.wp-portfolio .wp-masse{font-size:.92em;color:#455f72;margin-top:auto;padding-top:12px}
+.wp-portfolio .wp-link{font-weight:bold;color:var(--accent)}
+.wp-portfolio .wp-breit{display:grid;grid-template-columns:1.2fr 1fr;align-items:stretch}
+.wp-portfolio .wp-breit .wp-vorschau{align-content:center}
+.wp-portfolio .wp-breit .wp-inhalt{justify-content:center}
+.wp-portfolio .wp-breit .wp-masse{margin-top:0}
+.wp-portfolio .wp-story,.wp-portfolio .wp-kontakt{background:#e8eff4;border-radius:12px;padding:24px}
+.wp-portfolio .button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.wp-portfolio .werbung-illustration-label{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--accent);margin-bottom:8px}
+@media(max-width:940px){.wp-portfolio .company-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.wp-portfolio .company-grid,.wp-portfolio .wp-breit{grid-template-columns:minmax(0,1fr)}.wp-portfolio .wp-inhalt,.wp-portfolio .wp-story,.wp-portfolio .wp-kontakt{padding:16px}.wp-portfolio .wp-wechsel label{padding:7px}}
