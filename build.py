@@ -2984,216 +2984,152 @@ listing(
 
 
     
-    werbung_html = '''
-    <div class="hero hero-werbung">
+    # Werbeseite – die Beispiele sind fest hinterlegt und unabhängig von laufenden Buchungen.
+    def werbeanfrage(formatname):
+        betreff = quote('Werbeanfrage: ' + formatname, safe='')
+        return 'mailto:info@wipp-aktuell.de?subject=' + betreff
+
+    def werbebeispiel(key, titel, beschreibung, mobil=False):
+        def ansicht(datei, geraet, klasse):
+            url = '/mediadaten/' + datei + '.webp'
+            return f'''
+              <a class="wp-bild {klasse}" href="{url}" target="_blank"
+                 rel="noopener" aria-label="{esc(titel)} – {geraet} in neuem Tab vergrößern">
+                <img src="{url}" alt="{esc(beschreibung)}"
+                     loading="lazy" decoding="async">
+                <span aria-hidden="true">Vergrößern ↗</span>
+              </a>'''
+
+        desktop = ansicht(key, "Desktop-Ansicht" if mobil else "Beispiel", "wp-desktop")
+        if not mobil:
+            return f'<div class="wp-vorschau">{desktop}</div>'
+
+        return f'''
+          <div class="wp-vorschau wp-wechsel" role="group"
+               aria-label="Ansicht für {esc(titel)} auswählen">
+            <input id="{key}-pc" type="radio" name="ansicht-{key}" checked>
+            <label for="{key}-pc">Desktop</label>
+            <input id="{key}-mobil" type="radio" name="ansicht-{key}" class="wp-mobilwahl">
+            <label for="{key}-mobil">Smartphone</label>
+            {desktop}
+            {ansicht(key + '-mobil', 'Smartphone-Ansicht', 'wp-mobil')}
+          </div>'''
+
+    def formatkarte(key, titel, text, masse, mobil=False):
+        return f'''
+          <article class="wp-karte">
+            {werbebeispiel(key, titel, 'Musteranzeige einer Fotoschule. ' + text, mobil)}
+            <div class="wp-inhalt">
+              <h3>{esc(titel)}</h3>
+              <p>{esc(text)}</p>
+              <p class="wp-masse">Empfohlen · {esc(masse)}</p>
+              <a class="wp-link" href="{werbeanfrage(titel)}"
+                 aria-label="{esc(titel)} per E-Mail anfragen">Per E-Mail anfragen →</a>
+            </div>
+          </article>'''
+
+    werbung_html = f'''
+    <link rel="stylesheet" href="/mediadaten/werbung.css?v=20261228-1">
+    <div class="hero hero-werbung wp-titel">
       <div class="wrap">
         <div class="eyebrow">Wipperfürth aktuell</div>
         <h1>Werbung schalten</h1>
-        <p>Lokal sichtbar werden – mit Werbung, die Wipperfürth erreicht.</p>
+        <p>Erreichen Sie Menschen in Wipperfürth und Umgebung auf unserer Website, auf Instagram und auf Facebook.</p>
       </div>
     </div>
-    <main class="wrap">
-      <section class="company-overview">
-
-        <p class="article-lead">
-          Präsentieren Sie Ihr Unternehmen auf unserem lokalen
-          Nachrichtenportal. Wir bieten Werbemöglichkeiten für
-          Gastronomie, Einzelhandel, Handwerk, Dienstleister
-          und weitere Unternehmen aus Wipperfürth und Umgebung.
-        </p>
-
-<!-- Illustration der Werbeplaetze -->
-<div class="werbung-illustration">
-  <div class="werbung-illustration-text">
-    <span class="werbung-illustration-label">
-      IHRE WERBUNG. UNSERE REGION.
-    </span>
-    <h2>Ihre Marke im Mittelpunkt.</h2>
-    <p>
-      Ob aufmerksamkeitsstarker Banner, Werbung
-      innerhalb unserer Nachrichten oder Präsenz
-      in der Seitenleiste: Wir bieten Ihrem
-      Unternehmen verschiedene Möglichkeiten,
-      Menschen in Wipperfürth und Umgebung zu erreichen.
-    </p>
-  </div>
-
-  <div class="werbung-mockup" aria-label="Schematische Darstellung der Werbeplätze auf der Website">
-    <div class="werbung-mockup-top">
-      <span></span><span></span><span></span>
-    </div>
-    <div class="werbung-mockup-brand">Wipperfürth aktuell.</div>
-
-    <div class="werbung-mockup-premium">
-      PREMIUM-BANNER
-    </div>
-    
-    <div class="werbung-mockup-rubrik">
-      RUBRIKENSPONSORING
-    </div>
-
-    <div class="werbung-mockup-columns">
-      <div class="werbung-mockup-main">
-        <div class="werbung-mockup-news"></div>
-        <div class="werbung-mockup-standard">STANDARD-ANZEIGE</div>
-        <div class="werbung-mockup-news"></div>
+    <main class="wrap wp-portfolio">
+      <div class="wp-einstieg">
+        <div>
+          <h2>Wo erscheint Ihre Werbung?</h2>
+          <p>Die Musteranzeigen einer fiktiven Fotoschule zeigen die Werbeplätze auf wipp-aktuell.de.
+             Klicken Sie auf ein Bild, um es zu vergrößern.</p>
+        </div>
+        <a class="button" href="/downloads/werbeportfolio-wipperfuerth-aktuell.pdf?v=20261228"
+           download="werbeportfolio-wipperfuerth-aktuell.pdf">Werbeportfolio als PDF herunterladen ↓</a>
       </div>
-      <div class="werbung-mockup-side">
-        SIDEBAR
-      </div>
-    </div>
 
-    <div class="werbung-mockup-footer">
-      FOOTER-BANNER
-    </div>
-  </div>
-</div>
+      <section class="werbung-gruppe">
+        <h2>Startseite und Rubriken</h2>
+        <div class="company-grid">
+          {formatkarte('premium', 'Premium-Banner',
+                       'Direkt unter dem Stadtbild auf der Startseite, über den neuesten Nachrichten. Ihr Banner nutzt die gesamte Inhaltsbreite.',
+                       '1600 × 500 px', mobil=True)}
+          {formatkarte('standard', 'Standard-Anzeige',
+                       'Zwischen den Meldungen auf der Startseite. Am Computer erstreckt sich die Anzeige über beide Nachrichtenspalten.',
+                       '1200 × 450 px', mobil=True)}
+          {formatkarte('rubrik', 'Rubrikensponsoring',
+                       'Unter dem Titelbild Ihrer Wunschrubrik und vor dem ersten Beitrag. Wählen Sie zum Beispiel Stadtleben, Sport oder Wirtschaft.',
+                       '1600 × 500 px', mobil=True)}
+        </div>
+      </section>
 
-<!-- Werbeplaetze auf der Website -->
-<section class="werbung-gruppe">
-  <h2>Werbeplätze auf unserer Website</h2>
+      <section class="werbung-gruppe">
+        <h2>Drei Plätze in der Seitenleiste</h2>
+        <p class="wp-erklaerung">Jeder Platz ist einzeln buchbar. Auf der Startseite, in den Nachrichtenrubriken und in Artikeln
+           stehen die drei Plätze rechts untereinander. Auf dem Smartphone folgen sie unterhalb des Hauptinhalts.</p>
+        <div class="company-grid wp-seite">
+          {formatkarte('sidebar-1', 'Sidebar 1',
+                       'Unter dem Veranstaltungskalender und direkt vor dem Bereich „Auf Social Media“.', '600 × 500 px')}
+          {formatkarte('sidebar-2', 'Sidebar 2',
+                       'Unter den Links zu Instagram und Facebook, oberhalb von „Unsere Rubriken“.', '600 × 500 px')}
+          {formatkarte('sidebar-3', 'Sidebar 3',
+                       'Unter der Rubrikenübersicht, vor dem Hinweisfeld für Nachrichten an die Redaktion.', '600 × 500 px')}
+        </div>
+      </section>
 
-  <div class="company-grid">
+      <section class="wp-breit wp-karte">
+        {werbebeispiel('footer', 'Footer-Banner', 'Gutscheinmotiv über der Fußzeile der Startseite.', mobil=True)}
+        <div class="wp-inhalt">
+          <span class="werbung-illustration-label">AM SEITENENDE</span>
+          <h2>Footer-Banner</h2>
+          <p>Ihr Banner erscheint über die gesamte Inhaltsbreite direkt vor der dunkelblauen Fußzeile
+             der Startseite, der Nachrichtenrubriken und der Artikelseiten.</p>
+          <p>Die Seiten „Unternehmen“ und „Werbung schalten“ sowie Rechtstexte sind ausgenommen.</p>
+          <p class="wp-masse">Empfohlen · 1600 × 500 px</p>
+          <a class="button" href="{werbeanfrage('Footer-Banner')}">Footer-Banner anfragen</a>
+        </div>
+      </section>
 
-    <a class="company-card"
-       href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%3A%20Premium-Banner">
-      <div class="company-card-content">
-        <h2>Premium-Banner</h2>
-        <p>Prominente Platzierung auf unserer Startseite,
-        oberhalb der neuesten Nachrichten.</p>
-      </div>
-    </a>
+      <section class="werbung-gruppe">
+        <h2>Website und Social Media</h2>
+        <article class="wp-breit wp-karte">
+          {werbebeispiel('nachricht', 'Nachricht als Anzeige', 'Rechts neben einer lokalen Meldung steht die als Anzeige gekennzeichnete Vorschau zum Fotokurs.')}
+          <div class="wp-inhalt">
+            <span class="werbung-illustration-label">DAS KOMPLETTPAKET</span>
+            <h3>Nachricht als Anzeige</h3>
+            <p>Sie eröffnen ein Geschäft oder stellen ein neues Angebot vor?
+               Ihre Nachricht erscheint als gekennzeichnete Anzeige auf mehreren Kanälen.</p>
+            <ul>
+              <li>Ein eigener Artikel mit Titelbild und Text auf wipp-aktuell.de</li>
+              <li>Eine Vorschau mit Link zum Artikel auf der Startseite</li>
+              <li>Je ein Beitrag auf Instagram und Facebook</li>
+              <li>Eine ergänzende Instagram-Story</li>
+            </ul>
+            <p class="wp-masse">Empfohlenes Titelbild · 1200 × 675 px</p>
+            <a class="button" href="{werbeanfrage('Nachricht als Anzeige')}">Nachricht als Anzeige anfragen</a>
+          </div>
+        </article>
+        <article class="wp-story">
+          <div>
+            <span class="werbung-illustration-label">SEPARAT BUCHBAR</span>
+            <h3>Reine Instagram-Story</h3>
+            <p>Sie möchten kurzfristig auf eine Aktion oder freie Plätze aufmerksam machen?
+               Buchen Sie eine einzelne Story auf
+               <a href="https://www.instagram.com/wipp_aktuell/" target="_blank" rel="noopener noreferrer">@wipp_aktuell</a>.
+               Ein Website-Artikel und Beiträge im Feed sind hier nicht enthalten.</p>
+            <p class="wp-masse">Empfohlenes Hochformat · 1080 × 1920 px (9:16)</p>
+          </div>
+          <a class="button" href="{werbeanfrage('Reine Instagram-Story')}">Instagram-Story anfragen</a>
+        </article>
+      </section>
 
-    <a class="company-card"
-       href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%3A%20Standard-Anzeigen">
-      <div class="company-card-content">
-        <h2>Standard-Anzeigen</h2>
-        <p>Ihre Werbung zwischen den Nachrichten
-        auf unserer Startseite.</p>
-      </div>
-    </a>
-
-    <a class="company-card"
-       href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%3A%20Rubrikensponsoring">
-      <div class="company-card-content">
-        <h2>Rubrikensponsoring</h2>
-        <p>Werbung in einem passenden Themenbereich,
-        beispielsweise Verkehr, Sport oder Wirtschaft.</p>
-      </div>
-    </a>
-
-    <a class="company-card"
-       href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%3A%20Sidebar-Werbung">
-      <div class="company-card-content">
-        <h2>Sidebar-Werbung</h2>
-        <p>Drei attraktive Werbeplätze in der rechten
-        Seitenleiste auf der Startseite, in den Rubriken
-        und auf Artikelseiten.</p>
-      </div>
-    </a>
-
-    <a class="company-card"
-       href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%3A%20Footer-Banner">
-      <div class="company-card-content">
-        <h2>Footer-Banner</h2>
-        <p>Großflächige Werbung unterhalb der Nachrichten
-        und oberhalb der Fußzeile – auf der Startseite,
-        in den Rubriken und auf Artikelseiten.</p>
-      </div>
-    </a>
-
-  </div>
-</section>
-
-<!-- Weitere Werbemoeglichkeiten -->
-<section class="werbung-gruppe">
-  <h2>Weitere Werbemöglichkeiten</h2>
-
-  <div class="company-grid">
-
-    <a class="company-card"
-       href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%3A%20Unternehmensvorstellungen">
-      <div class="company-card-content">
-        <h2>Unternehmensvorstellungen</h2>
-        <p>Ein eigener, als Anzeige gekennzeichneter
-        Beitrag über Ihr Unternehmen und seine Angebote.</p>
-      </div>
-    </a>
-
-    <a class="company-card"
-       href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%3A%20Instagram%20und%20Website">
-      <div class="company-card-content">
-        <h2>Instagram &amp; Website</h2>
-        <p>Fragen Sie nach einem individuellen Kombiangebot
-        mit unserem Instagram-Kanal @wipp_aktuell.</p>
-      </div>
-    </a>
-
-  </div>
-</section>
-
-        <section class="sidebar-box" style="margin-top:32px">
-          <h2>Jetzt Werbeanfrage stellen</h2>
-          <p>
-            Sie möchten Ihr Unternehmen bei Wipperfürth aktuell
-            präsentieren? Wir erstellen Ihnen gerne ein
-            individuelles Angebot.
-          </p>
-          <p>
-            <a class="button"
-               href="mailto:info@wipp-aktuell.de?subject=Werbeanfrage%20Wipperfuerth%20aktuell">
-              Werbeanfrage per E-Mail senden
-            </a>
-          </p>
-          <p>
-            E-Mail: <strong>info@wipp-aktuell.de</strong>
-          </p>
-
-<div style="
-  margin-top:25px;
-  padding-top:24px;
-  border-top:1px solid #dde5ec;
-">
-
-<h3 style="
-  margin:0 0 10px;
-  color:#09243d;
-  font-family:Montserrat,Arial,sans-serif;
-  font-size:25px;
-  font-weight:800;
-  line-height:1.3;
-">
-  Unser Werbeportfolio
-</h3>
-
-
-  <p style="
-    margin:0 0 18px;
-    color:#536779;
-    font-size:14px;
-    line-height:1.7;
-  ">
-    Entdecken Sie alle Werbemöglichkeiten,
-    Platzierungen und technischen Anforderungen
-    in unserer übersichtlichen PDF-Broschüre.
-  </p>
-
-  <a class="button"
-     href="/downloads/werbeportfolio-wipperfuerth-aktuell.pdf"
-     download="werbeportfolio-wipperfuerth-aktuell.pdf">
-    Werbeportfolio als PDF herunterladen &#8595;
-  </a>
-
-  <p style="
-    margin:12px 0 0;
-    color:#627487;
-    font-size:12px;
-  ">
-    Kostenloser Download | Preise auf Anfrage
-  </p>
-</div>
-
-        </section>
+      <section class="wp-kontakt">
+        <h2>Jetzt Werbeanfrage stellen</h2>
+        <p>Schreiben Sie uns, für welches Format und welchen Zeitraum Sie sich interessieren.
+           Wir prüfen die Verfügbarkeit und erstellen Ihnen ein individuelles Angebot.</p>
+        <a class="button" href="{werbeanfrage('Wipperfürth aktuell')}">info@wipp-aktuell.de</a>
+        <p class="wp-hinweis">Preise auf Anfrage. Bezahlte Inhalte kennzeichnen wir als Werbung.
+           Die Redaktion entscheidet unabhängig über die Berichterstattung.</p>
       </section>
     </main>
     '''
@@ -3202,12 +3138,11 @@ listing(
         pathlib.Path('werbung') / 'index.html',
         base(
             'Werbung schalten',
-            'Werbemöglichkeiten für Unternehmen aus Wipperfürth.',
+            'Banner, Rubrikensponsoring, drei Sidebar-Plätze, Nachrichten als Anzeige und Instagram-Story bei Wipperfürth aktuell. Werbeportfolio als PDF.',
             werbung_html,
             canonical='/werbung/'
         )
     )
-
     # Kontaktseite
     kontakt_html = '''
     <main class="legal">
