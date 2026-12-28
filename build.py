@@ -2984,183 +2984,127 @@ listing(
 
 
     
-    # Werbeseite – die Beispiele sind fest hinterlegt und unabhängig von laufenden Buchungen.
+    # Werbeseite – kompakte Übersicht mit vergrößerbaren Musteransichten.
     def werbeanfrage(formatname):
-        betreff = quote('Werbeanfrage: ' + formatname, safe='')
-        return 'mailto:info@wipp-aktuell.de?subject=' + betreff
+        return 'mailto:info@wipp-aktuell.de?subject=' + quote('Werbeanfrage: ' + formatname, safe='')
 
-    def werbebeispiel(key, titel, beschreibung, mobil=False):
-        def ansicht(datei, geraet, klasse):
-            url = '/mediadaten/' + datei + '.webp?v=20261228-2'
-            return f'''
-              <a class="wp-bild {klasse}" href="{url}" target="_blank"
-                 rel="noopener" aria-label="{esc(titel)} – {geraet} in neuem Tab vergrößern">
-                <img src="{url}" alt="{esc(beschreibung)}"
-                     loading="lazy" decoding="async">
-                <span aria-hidden="true">Vergrößern ↗</span>
-              </a>'''
+    def werbebild(key):
+        return '/mediadaten/' + key + '.webp?v=20261228-2'
 
-        desktop = ansicht(key, "Desktop-Ansicht" if mobil else "Beispiel", "wp-desktop")
-        if not mobil:
-            return f'<div class="wp-vorschau">{desktop}</div>'
-
+    def werbezeile(key, titel, beschreibung, masse, mobil=False):
+        desktop = werbebild(key)
+        if mobil:
+            ansichten = (
+                f'<a href="{desktop}" target="_blank" rel="noopener" aria-label="{esc(titel)} – Desktop-Beispiel">Desktop ↗</a>'
+                f'<a href="{werbebild(key + "-mobil")}" target="_blank" rel="noopener" aria-label="{esc(titel)} – Smartphone-Beispiel">Smartphone ↗</a>'
+            )
+        elif key:
+            ansichten = f'<a href="{desktop}" target="_blank" rel="noopener" aria-label="{esc(titel)} – Beispiel vergrößern">Beispiel ↗</a>'
+        else:
+            ansichten = ''
+        vorschau = (
+            f'<div class="wp-preview">'
+            f'<a class="wp-thumb" href="{desktop}" target="_blank" rel="noopener" aria-label="{esc(titel)} – Beispiel vergrößern">'
+            f'<img src="{desktop}" alt="Musteransicht: {esc(titel)}" decoding="async" loading="lazy"></a>'
+            f'<div class="wp-views">{ansichten}</div></div>'
+        ) if key else ''
         return f'''
-          <div class="wp-vorschau wp-wechsel" role="group"
-               aria-label="Ansicht für {esc(titel)} auswählen">
-            <input id="{key}-pc" type="radio" name="ansicht-{key}" checked>
-            <label for="{key}-pc">Desktop</label>
-            <input id="{key}-mobil" type="radio" name="ansicht-{key}" class="wp-mobilwahl">
-            <label for="{key}-mobil">Smartphone</label>
-            {desktop}
-            {ansicht(key + '-mobil', 'Smartphone-Ansicht', 'wp-mobil')}
-          </div>'''
-
-    def formatkarte(key, titel, text, masse, mobil=False):
-        return f'''
-          <article class="wp-karte">
-            {werbebeispiel(key, titel, 'Musteranzeige einer Fotoschule. ' + text, mobil)}
-            <div class="wp-inhalt">
-              <h3>{esc(titel)}</h3>
-              <p>{esc(text)}</p>
-              <p class="wp-masse">Empfohlen · {esc(masse)}</p>
-              <a class="wp-link" href="{werbeanfrage(titel)}"
-                 aria-label="{esc(titel)} per E-Mail anfragen">Per E-Mail anfragen →</a>
+        <article class="wp-entry{' wp-no-preview' if not key else ''}">
+          <div class="wp-copy">
+            <h3>{esc(titel)}</h3>
+            <p>{esc(beschreibung)}</p>
+            <div class="wp-meta">
+              <span>{esc(masse)}</span>
+              <a class="wp-request" href="{werbeanfrage(titel)}" aria-label="{esc(titel)} anfragen">Anfragen <span aria-hidden="true">→</span></a>
             </div>
-          </article>'''
+          </div>
+          {vorschau}
+        </article>'''
 
     werbung_css = '''
-.wp-portfolio{--ink:#112f46;--accent:#205d83;color:var(--ink);padding-block:30px 48px;line-height:1.55}
-.wp-portfolio *{box-sizing:border-box}
-.wp-portfolio .wp-einstieg,.wp-portfolio .wp-story{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.wp-portfolio .wp-einstieg>div,.wp-portfolio .wp-story>div{flex:1 1 540px}
-.wp-portfolio :is(h2,h3,p){margin:0 0 .65em}
-.wp-portfolio .werbung-gruppe,.wp-portfolio .wp-breit,.wp-portfolio .wp-kontakt,.wp-portfolio .wp-story{margin:34px 0 0}
-.wp-portfolio .company-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
-.wp-portfolio .wp-karte{min-width:0;background:white;display:flex;flex-direction:column;border:1px solid #d5e0e7;border-radius:12px;overflow:hidden}
-.wp-portfolio .wp-vorschau{background:#e8eff4;padding:14px;position:relative;text-align:center;min-width:0}
-.wp-portfolio .wp-wechsel input{position:absolute;width:1px;height:1px;opacity:0}
-.wp-portfolio .wp-wechsel label{display:inline-block;font-size:14px;font-weight:700;padding:7px 10px;margin-bottom:12px;border-radius:6px;cursor:pointer;color:var(--ink)}
-.wp-portfolio .wp-wechsel input:checked+label{background:var(--accent);color:white}
-.wp-portfolio .wp-wechsel input:focus-visible+label,.wp-portfolio .wp-bild:focus-visible{outline:3px solid #c06409;outline-offset:2px}
-.wp-portfolio a.wp-bild{display:block;color:var(--accent);font-weight:bold;text-decoration:none;font-size:14px}
-.wp-portfolio a.wp-bild img{display:block;width:100%;height:auto;max-height:360px;object-fit:contain;margin:0 auto 9px;border-radius:5px}
-.wp-portfolio .wp-wechsel .wp-mobil,.wp-portfolio .wp-mobilwahl:checked~.wp-desktop{display:none}
-.wp-portfolio .wp-mobilwahl:checked~.wp-mobil{display:block}
-.wp-portfolio .wp-inhalt{padding:20px;display:flex;align-items:flex-start;flex-direction:column;flex:1;min-width:0}
-.wp-portfolio .wp-masse{font-size:.92em;color:#455f72;margin-top:auto;padding-top:12px}
-.wp-portfolio .wp-link{font-weight:bold;color:var(--accent)}
-.wp-portfolio .wp-breit{display:grid;grid-template-columns:1.2fr 1fr;align-items:stretch}
-.wp-portfolio .wp-breit .wp-vorschau{align-content:center}
-.wp-portfolio .wp-breit .wp-inhalt{justify-content:center}
-.wp-portfolio .wp-breit .wp-masse{margin-top:0}
-.wp-portfolio .wp-story,.wp-portfolio .wp-kontakt{background:#e8eff4;border-radius:12px;padding:24px}
-.wp-portfolio .button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
-.wp-portfolio .werbung-illustration-label{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--accent);margin-bottom:8px}
-@media(max-width:940px){.wp-portfolio .company-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:720px){.wp-portfolio .company-grid,.wp-portfolio .wp-breit{grid-template-columns:minmax(0,1fr)}.wp-portfolio .wp-inhalt,.wp-portfolio .wp-story,.wp-portfolio .wp-kontakt{padding:16px}.wp-portfolio .wp-wechsel label{padding:7px}}
+#wp-angebote{--wp-ink:#123049;--wp-link:#215a80;--wp-line:#d8e1e8;--wp-paper:#fff;color:var(--wp-ink);padding-block:32px 52px;font-size:16px;line-height:1.55;min-width:0}
+#wp-angebote *{box-sizing:border-box}
+#wp-angebote :is(h1,h2,h3,p){margin:0;line-height:1.4;overflow-wrap:break-word}
+#wp-angebote h1{font-size:clamp(30px,4vw,43px);line-height:1.15;letter-spacing:-.02em}
+#wp-angebote h2{font-size:clamp(20px,2.4vw,24px);font-weight:800;margin:0 0 10px}
+#wp-angebote h3{font-size:19px;line-height:1.3}
+#wp-angebote .wp-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding-bottom:24px;border-bottom:1px solid var(--wp-line)}
+#wp-angebote .wp-intro-copy{max-width:680px}
+#wp-angebote .wp-intro p{margin-top:12px;max-width:60ch}
+#wp-angebote .wp-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#wp-angebote .wp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:var(--wp-link);border:1px solid var(--wp-link);color:white;border-radius:6px;padding:10px 16px;font-weight:700;font-size:15px;text-align:center;text-decoration:none}
+#wp-angebote .wp-btn-outline{background:#fff;color:var(--wp-link)}
+#wp-angebote .wp-btn:hover{filter:brightness(.93)}
+#wp-angebote .wp-group{margin-top:28px;scroll-margin-top:20px}
+#wp-angebote .wp-group-note{margin:-3px 0 12px;color:#425b6e}
+#wp-angebote .wp-list{background:var(--wp-paper);border:1px solid var(--wp-line);border-radius:8px;overflow:hidden}
+#wp-angebote .wp-entry{display:grid;grid-template-columns:minmax(0,1fr) 218px;gap:28px;align-items:center;padding:18px 22px;min-width:0}
+#wp-angebote .wp-entry+.wp-entry{border-top:1px solid var(--wp-line)}
+#wp-angebote .wp-no-preview{display:block}
+#wp-angebote .wp-copy{min-width:0}
+#wp-angebote .wp-copy p{margin-top:6px;max-width:74ch}
+#wp-angebote .wp-meta{margin-top:12px;display:flex;align-items:baseline;gap:10px 18px;flex-wrap:wrap;font-size:14px;color:#425b6e}
+#wp-angebote :is(.wp-request,.wp-views a){color:var(--wp-link);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#wp-angebote .wp-preview{min-width:0}
+#wp-angebote .wp-thumb{display:flex;align-items:center;justify-content:center;height:108px;padding:6px;border-radius:5px;background:#edf2f6;border:1px solid var(--wp-line)}
+#wp-angebote .wp-thumb img{display:block;width:100%;height:100%;object-fit:contain;opacity:1}
+#wp-angebote .wp-views{display:flex;justify-content:center;align-items:center;gap:18px;font-size:13px;margin-top:8px;flex-wrap:wrap}
+#wp-angebote .wp-contact{margin-top:32px;background:#e8eff4;border:1px solid var(--wp-line);border-radius:8px;padding:22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+#wp-angebote .wp-contact h2{margin-bottom:5px}
+#wp-angebote .wp-note{margin-top:14px;font-size:14px;color:#425b6e}
+#wp-angebote a:focus-visible{outline:3px solid #bd651b;outline-offset:3px}
+@media(max-width:850px){#wp-angebote .wp-intro{display:block}#wp-angebote .wp-intro .wp-actions{margin-top:17px}#wp-angebote .wp-entry{grid-template-columns:minmax(0,1fr) 184px;gap:18px}}
+@media(max-width:600px){#wp-angebote{padding-block:24px 36px}#wp-angebote .wp-entry{display:block;padding:16px}#wp-angebote .wp-preview{margin-top:13px;display:flex;align-items:center;gap:14px;justify-content:flex-start}#wp-angebote .wp-thumb{width:128px;height:83px;flex:none}#wp-angebote .wp-views{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0}#wp-angebote .wp-meta{margin-top:8px}#wp-angebote .wp-intro{padding-bottom:20px}#wp-angebote .wp-contact{padding:16px}}
 '''
+
     werbung_html = f'''
-    <div class="hero hero-werbung wp-titel">
-      <div class="wrap">
-        <div class="eyebrow">Wipperfürth aktuell</div>
-        <h1>Werbung schalten</h1>
-        <p>Erreichen Sie Menschen in Wipperfürth und Umgebung auf unserer Website, auf Instagram und auf Facebook.</p>
-      </div>
-    </div>
-    <main class="wrap wp-portfolio">
-      <div class="wp-einstieg">
+    <main class="wrap" id="wp-angebote">
+      <header class="wp-intro">
+        <div class="wp-intro-copy">
+          <h1>Werbung schalten</h1>
+          <p>Erreichen Sie Menschen in Wipperfürth und Umgebung. Wählen Sie aus unseren Werbeformaten auf der Website, auf Instagram und auf Facebook.</p>
+        </div>
+        <div class="wp-actions">
+          <a class="wp-btn wp-btn-outline" href="/downloads/werbeportfolio-wipperfuerth-aktuell.pdf?v=20261228" download="werbeportfolio-wipperfuerth-aktuell.pdf">Werbeportfolio (PDF) ↓</a>
+        </div>
+      </header>
+
+      <section class="wp-group" aria-labelledby="wp-banner-heading">
+        <h2 id="wp-banner-heading">Banner auf der Website</h2>
+        <div class="wp-list">
+          {werbezeile('premium', 'Premium-Banner', 'Auf der Startseite direkt unter dem Stadtbild, oberhalb der neuesten Nachrichten – über die gesamte Inhaltsbreite.', '1600 × 500 px', mobil=True)}
+          {werbezeile('standard', 'Standard-Anzeige', 'Zwischen den Meldungen auf der Startseite, am Computer über beide Nachrichtenspalten.', '1200 × 450 px', mobil=True)}
+          {werbezeile('rubrik', 'Rubrikensponsoring', 'Direkt unter dem Titelbild Ihrer gewählten Rubrik, vor dem ersten Beitrag.', '1600 × 500 px', mobil=True)}
+          {werbezeile('footer', 'Footer-Banner', 'Über der Fußzeile der Startseite, Nachrichtenrubriken und Artikel. Unternehmensübersicht, Werbeseite und Rechtstexte sind ausgenommen.', '1600 × 500 px', mobil=True)}
+        </div>
+      </section>
+
+      <section class="wp-group" aria-labelledby="wp-sidebar-heading">
+        <h2 id="wp-sidebar-heading">Anzeigen in der Seitenleiste</h2>
+        <p class="wp-group-note">Drei einzeln buchbare Plätze auf der Startseite, in Rubriken und Artikeln. Auf Smartphones stehen sie unterhalb des Hauptinhalts.</p>
+        <div class="wp-list">
+          {werbezeile('sidebar-1', 'Sidebar 1', 'Unter dem Veranstaltungskalender, vor den Social-Media-Links.', '600 × 500 px')}
+          {werbezeile('sidebar-2', 'Sidebar 2', 'Unter den Social-Media-Links, oberhalb der Rubrikenübersicht.', '600 × 500 px')}
+          {werbezeile('sidebar-3', 'Sidebar 3', 'Unter der Rubrikenübersicht, vor dem Kontakt zur Redaktion.', '600 × 500 px')}
+        </div>
+      </section>
+
+      <section class="wp-group" aria-labelledby="wp-social-heading">
+        <h2 id="wp-social-heading">Website und Social Media</h2>
+        <div class="wp-list">
+          {werbezeile('nachricht', 'Nachricht als Anzeige', 'Ein gekennzeichneter Artikel mit Titelbild und Text, Vorschau auf der Startseite, je ein Beitrag auf Instagram und Facebook sowie eine Instagram-Story.', 'Titelbild: 1200 × 675 px')}
+          {werbezeile('', 'Reine Instagram-Story', 'Eine einzeln buchbare Story auf unserem Instagram-Kanal. Geeignet für kurzfristige Aktionen und Angebote. Ohne Artikel und Feed-Beiträge.', '1080 × 1920 px (9:16)')}
+        </div>
+      </section>
+
+      <section class="wp-contact">
         <div>
-          <h2>Wo erscheint Ihre Werbung?</h2>
-          <p>Die Musteranzeigen einer fiktiven Fotoschule zeigen die Werbeplätze auf wipp-aktuell.de.
-             Klicken Sie auf ein Bild, um es zu vergrößern.</p>
+          <h2>Interesse an einer Anzeige?</h2>
+          <p>Teilen Sie uns Ihr Wunschformat und Ihren Zeitraum mit. Wir erstellen Ihnen ein individuelles Angebot.</p>
         </div>
-        <a class="button" href="/downloads/werbeportfolio-wipperfuerth-aktuell.pdf?v=20261228"
-           download="werbeportfolio-wipperfuerth-aktuell.pdf">Werbeportfolio als PDF herunterladen ↓</a>
-      </div>
-
-      <section class="werbung-gruppe">
-        <h2>Startseite und Rubriken</h2>
-        <div class="company-grid">
-          {formatkarte('premium', 'Premium-Banner',
-                       'Direkt unter dem Stadtbild auf der Startseite, über den neuesten Nachrichten. Ihr Banner nutzt die gesamte Inhaltsbreite.',
-                       '1600 × 500 px', mobil=True)}
-          {formatkarte('standard', 'Standard-Anzeige',
-                       'Zwischen den Meldungen auf der Startseite. Am Computer erstreckt sich die Anzeige über beide Nachrichtenspalten.',
-                       '1200 × 450 px', mobil=True)}
-          {formatkarte('rubrik', 'Rubrikensponsoring',
-                       'Unter dem Titelbild Ihrer Wunschrubrik und vor dem ersten Beitrag. Wählen Sie zum Beispiel Stadtleben, Sport oder Wirtschaft.',
-                       '1600 × 500 px', mobil=True)}
-        </div>
+        <a class="wp-btn" href="{werbeanfrage('Wipperfürth aktuell')}">info@wipp-aktuell.de</a>
       </section>
-
-      <section class="werbung-gruppe">
-        <h2>Drei Plätze in der Seitenleiste</h2>
-        <p class="wp-erklaerung">Jeder Platz ist einzeln buchbar. Auf der Startseite, in den Nachrichtenrubriken und in Artikeln
-           stehen die drei Plätze rechts untereinander. Auf dem Smartphone folgen sie unterhalb des Hauptinhalts.</p>
-        <div class="company-grid wp-seite">
-          {formatkarte('sidebar-1', 'Sidebar 1',
-                       'Unter dem Veranstaltungskalender und direkt vor dem Bereich „Auf Social Media“.', '600 × 500 px')}
-          {formatkarte('sidebar-2', 'Sidebar 2',
-                       'Unter den Links zu Instagram und Facebook, oberhalb von „Unsere Rubriken“.', '600 × 500 px')}
-          {formatkarte('sidebar-3', 'Sidebar 3',
-                       'Unter der Rubrikenübersicht, vor dem Hinweisfeld für Nachrichten an die Redaktion.', '600 × 500 px')}
-        </div>
-      </section>
-
-      <section class="wp-breit wp-karte">
-        {werbebeispiel('footer', 'Footer-Banner', 'Gutscheinmotiv über der Fußzeile der Startseite.', mobil=True)}
-        <div class="wp-inhalt">
-          <span class="werbung-illustration-label">AM SEITENENDE</span>
-          <h2>Footer-Banner</h2>
-          <p>Ihr Banner erscheint über die gesamte Inhaltsbreite direkt vor der dunkelblauen Fußzeile
-             der Startseite, der Nachrichtenrubriken und der Artikelseiten.</p>
-          <p>Die Seiten „Unternehmen“ und „Werbung schalten“ sowie Rechtstexte sind ausgenommen.</p>
-          <p class="wp-masse">Empfohlen · 1600 × 500 px</p>
-          <a class="button" href="{werbeanfrage('Footer-Banner')}">Footer-Banner anfragen</a>
-        </div>
-      </section>
-
-      <section class="werbung-gruppe">
-        <h2>Website und Social Media</h2>
-        <article class="wp-breit wp-karte">
-          {werbebeispiel('nachricht', 'Nachricht als Anzeige', 'Rechts neben einer lokalen Meldung steht die als Anzeige gekennzeichnete Vorschau zum Fotokurs.')}
-          <div class="wp-inhalt">
-            <span class="werbung-illustration-label">DAS KOMPLETTPAKET</span>
-            <h3>Nachricht als Anzeige</h3>
-            <p>Sie eröffnen ein Geschäft oder stellen ein neues Angebot vor?
-               Ihre Nachricht erscheint als gekennzeichnete Anzeige auf mehreren Kanälen.</p>
-            <ul>
-              <li>Ein eigener Artikel mit Titelbild und Text auf wipp-aktuell.de</li>
-              <li>Eine Vorschau mit Link zum Artikel auf der Startseite</li>
-              <li>Je ein Beitrag auf Instagram und Facebook</li>
-              <li>Eine ergänzende Instagram-Story</li>
-            </ul>
-            <p class="wp-masse">Empfohlenes Titelbild · 1200 × 675 px</p>
-            <a class="button" href="{werbeanfrage('Nachricht als Anzeige')}">Nachricht als Anzeige anfragen</a>
-          </div>
-        </article>
-        <article class="wp-story">
-          <div>
-            <span class="werbung-illustration-label">SEPARAT BUCHBAR</span>
-            <h3>Reine Instagram-Story</h3>
-            <p>Sie möchten kurzfristig auf eine Aktion oder freie Plätze aufmerksam machen?
-               Buchen Sie eine einzelne Story auf
-               <a href="https://www.instagram.com/wipp_aktuell/" target="_blank" rel="noopener noreferrer">@wipp_aktuell</a>.
-               Ein Website-Artikel und Beiträge im Feed sind hier nicht enthalten.</p>
-            <p class="wp-masse">Empfohlenes Hochformat · 1080 × 1920 px (9:16)</p>
-          </div>
-          <a class="button" href="{werbeanfrage('Reine Instagram-Story')}">Instagram-Story anfragen</a>
-        </article>
-      </section>
-
-      <section class="wp-kontakt">
-        <h2>Jetzt Werbeanfrage stellen</h2>
-        <p>Schreiben Sie uns, für welches Format und welchen Zeitraum Sie sich interessieren.
-           Wir prüfen die Verfügbarkeit und erstellen Ihnen ein individuelles Angebot.</p>
-        <a class="button" href="{werbeanfrage('Wipperfürth aktuell')}">info@wipp-aktuell.de</a>
-        <p class="wp-hinweis">Preise auf Anfrage. Bezahlte Inhalte kennzeichnen wir als Werbung.
-           Die Redaktion entscheidet unabhängig über die Berichterstattung.</p>
-      </section>
+      <p class="wp-note">Alle Bildbeispiele sind schematische Muster einer fiktiven Fotoschule. Die angegebenen Bildmaße sind Empfehlungen. Preise auf Anfrage. Bezahlte Inhalte werden als Werbung gekennzeichnet. Die Redaktion entscheidet unabhängig über die Berichterstattung.</p>
     </main>
     '''
 
